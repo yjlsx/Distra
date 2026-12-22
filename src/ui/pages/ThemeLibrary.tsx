@@ -29,17 +29,17 @@ function apply(entry: LibraryTheme, name: string) {
         const theme = addFromLibrary(entry);
         if (themeState.selected === theme.id) return selectTheme(null);
         selectTheme(theme.id);
-        showToast(`Applied ${name}`);
+        showToast(`已应用 ${name}`);
     } catch (e) {
-        Alert.alert("Couldn't apply the theme", errorToString(e));
+        Alert.alert("主题应用失败", errorToString(e));
     }
 }
 
 function details(entry: LibraryTheme, info: ReturnType<typeof describeTheme>) {
     Alert.alert(info.name, [info.description, `${describe(info)}\nLicence: ${entry.license}`].filter(Boolean).join("\n\n"), [
-        { text: "Apply", onPress: () => apply(entry, info.name) },
-        { text: "Open source", onPress: () => Linking.openURL(entry.source) },
-        { text: "Close", style: "cancel" },
+        { text: "应用", onPress: () => apply(entry, info.name) },
+        { text: "打开源代码", onPress: () => Linking.openURL(entry.source) },
+        { text: "关闭", style: "cancel" },
     ]);
 }
 
@@ -70,13 +70,11 @@ export default function ThemeLibrary() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }} keyboardShouldPersistTaps="handled">
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TextInput placeholder="Search themes" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
-                {official.length ? <TableRowGroup title="Made for Distra">{official.map(row)}</TableRowGroup> : null}
-                {community.length ? <TableRowGroup title="Community">{community.map(row)}</TableRowGroup> : null}
+                <TextInput placeholder="搜索主题" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
+                {official.length ? <TableRowGroup title="为 Distra 制作">{official.map(row)}</TableRowGroup> : null}
+                {community.length ? <TableRowGroup title="社区">{community.map(row)}</TableRowGroup> : null}
                 <Text variant="text-sm/medium" color="text-muted">
-                    Tap a theme to apply it, tap it again to go back to Discord's colours, and hold it for details.
-                    Community themes are included under their authors' licences (MIT and BSD); many were made for older
-                    Discord versions, so Distra maps their colours onto the current design.
+                    点击主题应用，再次点击可恢复 Discord 配色，长按可查看详情。社区主题遵循作者的许可证（MIT 或 BSD），其中许多为旧版 Discord 制作，Distra 会将其配色映射到当前设计。
                 </Text>
             </Stack>
         </ScrollView>

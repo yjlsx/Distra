@@ -27,7 +27,7 @@ function Logs() {
     return (
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 38 }}>
             <Stack spacing={8}>
-                {entries.length === 0 && <Text variant="text-md/medium" color="text-muted">Nothing logged yet.</Text>}
+                {entries.length === 0 && <Text variant="text-md/medium" color="text-muted">暂无日志。</Text>}
                 {entries.map((entry, i) => (
                     <Text key={i} variant="text-xs/medium" color={LEVEL_COLORS[entry.level] ?? "text-normal"} style={{ fontFamily: "Menlo" }}>
                         {new Date(entry.time).toLocaleTimeString()} [{entry.tag}] {entry.message}
@@ -52,10 +52,10 @@ export default function Developer() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Bundle">
+                <TableRowGroup title="脚本包">
                     <TableSwitchRow
-                        label="Load from custom URL"
-                        subLabel={`Currently running the ${loader.bundle.source} bundle (${loader.bundle.version}). Falls back to the embedded bundle if the URL can't be reached.`}
+                        label="从自定义 URL 加载"
+                        subLabel={`当前运行 ${loader.bundle.source} 脚本包（${loader.bundle.version}）。无法访问 URL 时会回退到内置脚本包。`}
                         icon={<Icon name="LinkIcon" />}
                         value={loaderConfig.customLoadUrl.enabled}
                         onValueChange={(enabled: boolean) => void (loaderConfig.customLoadUrl = { ...loaderConfig.customLoadUrl, enabled })}
@@ -66,25 +66,25 @@ export default function Developer() {
                                 defaultValue={loaderConfig.customLoadUrl.url}
                                 size="md"
                                 placeholder="http://192.168.1.2:4040/distra.js"
-                                label="Bundle URL"
+                                label="脚本包 URL"
                                 onChange={(url: string) => void (loaderConfig.customLoadUrl = { ...loaderConfig.customLoadUrl, url })}
                             />
                         } />
                     )}
-                    <TableRow label="Reload Discord" icon={<Icon name="RetryIcon" />} onPress={() => setTimeout(reloadApp, 300)} />
+                    <TableRow label="重新加载 Discord" icon={<Icon name="RetryIcon" />} onPress={() => setTimeout(reloadApp, 300)} />
                 </TableRowGroup>
 
-                <TableRowGroup title="Remote debugger">
+                <TableRowGroup title="远程调试器">
                     <TableSwitchRow
-                        label="Connect to remote debugger"
-                        subLabel="Lets a computer running `pnpm devtools` run code in Discord and read its logs. Only enable with your own computer's address, on a network you trust. Takes effect after reloading."
+                        label="连接远程调试器"
+                        subLabel="允许运行 `pnpm devtools` 的电脑在 Discord 中执行代码并读取日志。仅在可信网络中使用你自己的电脑地址。重新加载后生效。"
                         icon={<Icon name="BugIcon" />}
                         value={loaderConfig.remoteDebugger?.enabled ?? false}
                         onValueChange={(enabled: boolean) => void (loaderConfig.remoteDebugger = { url: "", ...loaderConfig.remoteDebugger, enabled })}
                     />
                     {loaderConfig.remoteDebugger?.enabled && (
                         <TableRow
-                            label={`Status: ${debuggerStatus.state === "off" ? "not started (reload Discord)" : debuggerStatus.state}`}
+                            label={`状态：${debuggerStatus.state === "off" ? "未启动（请重新加载 Discord）" : debuggerStatus.state}`}
                             subLabel={debuggerStatus.detail}
                             icon={<Icon name={debuggerStatus.state === "connected" ? "CheckmarkLargeIcon" : "CircleInformationIcon"} />}
                         />
@@ -95,64 +95,64 @@ export default function Developer() {
                                 defaultValue={loaderConfig.remoteDebugger?.url}
                                 size="md"
                                 placeholder="http://192.168.1.2:4041/?token=…"
-                                label="Debugger URL"
+                                label="调试器 URL"
                                 onChange={(url: string) => void (loaderConfig.remoteDebugger = { enabled: true, ...loaderConfig.remoteDebugger, url: url.trim() })}
                             />
                         } />
                     )}
                 </TableRowGroup>
 
-                <TableRowGroup title="Debugging">
-                    <TableRow label="Logs" icon={<Icon name="FileIcon" />} arrow onPress={() => openPage("Logs", Logs, navigation)} />
+                <TableRowGroup title="调试">
+                    <TableRow label="日志" icon={<Icon name="FileIcon" />} arrow onPress={() => openPage("日志", Logs, navigation)} />
                     <TableRow
-                        label="Tweak logs"
-                        subLabel="Native and JS log for this and the previous launch. Also opens with a three-finger long press."
+                        label="Tweak 日志"
+                        subLabel="本次和上次启动的原生及 JavaScript 日志。也可以用三指长按打开。"
                         icon={<Icon name="FileIcon" />}
-                        onPress={() => callNative("diag.showLogs").catch(e => Alert.alert("Unavailable", String(e)))}
+                        onPress={() => callNative("diag.showLogs").catch(e => Alert.alert("不可用", String(e)))}
                     />
                     <TableSwitchRow
-                        label="Startup banner"
-                        subLabel="Also show the banner when Distra started without problems. Problems always show one."
+                        label="启动横幅"
+                        subLabel="即使 Distra 正常启动也显示横幅。出现问题时始终显示。"
                         icon={<Icon name="CircleInformationIcon" />}
                         value={loaderConfig.showSuccessBanner ?? false}
                         onValueChange={(value: boolean) => void (loaderConfig.showSuccessBanner = value)}
                     />
                     <TableRow
-                        label="Copy loader info"
-                        subLabel="The payload the native tweak passed to this launch."
+                        label="复制加载器信息"
+                        subLabel="原生 tweak 传递给本次启动的数据。"
                         icon={<Icon name="CopyIcon" />}
                         onPress={() => {
                             clipboard.setString(JSON.stringify(loader, null, 2));
-                            showToast("Copied", findAssetId("CopyIcon"));
+                            showToast("已复制", findAssetId("CopyIcon"));
                         }}
                     />
                     <TableRow
-                        label="Clear module cache"
-                        subLabel="Forces a full module scan on the next launch."
+                        label="清除模块缓存"
+                        subLabel="下次启动时强制完整扫描模块。"
                         icon={<Icon name="TrashIcon" />}
                         onPress={async () => {
                             await clearMetroCache();
-                            showToast("Module cache cleared", findAssetId("CheckmarkLargeIcon"));
+                            showToast("模块缓存已清除", findAssetId("CheckmarkLargeIcon"));
                         }}
                     />
                     <TableRow
-                        label="Test error boundary"
+                        label="测试错误边界"
                         icon={<Icon name="BugIcon" />}
                         onPress={() => openPage("Crash test", () => {
                             throw new Error("This is a test error from the Developer page");
                         }, navigation)}
                     />
                     <TableRow
-                        label="Evaluate JavaScript"
+                        label="执行 JavaScript"
                         icon={<Icon name="PencilIcon" />}
-                        onPress={() => Alert.prompt("Evaluate", "Runs in Discord's global scope.", async (code?: string) => {
+                        onPress={() => Alert.prompt("执行", "在 Discord 的全局作用域中运行。", async (code?: string) => {
                             if (!code) return;
                             try {
                                 // eslint-disable-next-line no-eval
                                 const result = await (0, eval)(code);
-                                Alert.alert("Result", String(result));
+                                Alert.alert("结果", String(result));
                             } catch (e) {
-                                Alert.alert("Error", String(e));
+                                Alert.alert("错误", String(e));
                             }
                         })}
                     />

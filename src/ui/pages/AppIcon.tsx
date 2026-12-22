@@ -18,7 +18,7 @@ export default function AppIcon() {
         try {
             await setAppIcon(name);
         } catch (e) {
-            Alert.alert("Couldn't change the icon", errorToString(e));
+            Alert.alert("无法更改图标", errorToString(e));
         }
         reload();
     };
@@ -31,12 +31,12 @@ export default function AppIcon() {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 {info && !info.supported && (
-                    <Text variant="text-sm/medium" color="text-warning">This device does not support alternate app icons.</Text>
+                    <Text variant="text-sm/medium" color="text-warning">此设备不支持切换应用图标。</Text>
                 )}
                 {error ? <Text variant="text-sm/medium" color="text-danger">{errorToString(error)}</Text> : null}
 
-                <TableRowGroup title="App icon">
-                    <TableRow label="Default" trailing={info?.current === null ? <Check /> : undefined} onPress={() => choose(null)} />
+                <TableRowGroup title="应用图标">
+                    <TableRow label="默认" trailing={info?.current === null ? <Check /> : undefined} onPress={() => choose(null)} />
                     {icons.map(icon => (
                         <TableRow
                             key={icon.name}
@@ -48,7 +48,7 @@ export default function AppIcon() {
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    iOS can only switch to icons that are built into the app. Distra IPA builds include extra icons.
+                    iOS 只能切换应用内置的图标。Distra IPA 构建包含额外图标。
                 </Text>
             </Stack>
         </ScrollView>

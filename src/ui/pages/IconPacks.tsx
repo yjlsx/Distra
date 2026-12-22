@@ -18,14 +18,14 @@ const Check = () => <TableRow.Icon source={findAssetId("CheckmarkLargeIcon")} />
 async function select(id: string | null) {
     if (settings.iconPack === id) return;
     settings.iconPack = id;
-    if (await confirm({ title: "Reload Discord?", message: "Icon packs are applied when Discord reloads.", confirmText: "Reload" })) {
+    if (await confirm({ title: "重新加载 Discord？", message: "图标包会在 Discord 重新加载时应用。", confirmText: "重新加载" })) {
         setTimeout(reloadApp, 300);
     }
 }
 
 /** "Unknown method fs.download": the installed tweak predates in-app downloads. */
 const describeError = (error: unknown) => /Unknown method/.test(errorToString(error))
-    ? "Update the Distra tweak (0.1.1 or newer) to download packs"
+    ? "请更新 Distra tweak（0.1.1 或更高版本）以下载图标包"
     : errorToString(error);
 
 // Kept outside the page so a download carries on (and is shown) if you leave and come back.
@@ -65,7 +65,7 @@ function DownloadRow({ pack, installed, bundled, onChange }: { pack: Downloadabl
     };
 
     const remove = async () => {
-        if (!await confirm({ title: `Remove ${pack.name}?`, message: "Its files are deleted from Documents/Distra/IconPacks.", confirmText: "Remove", destructive: true })) return;
+        if (!await confirm({ title: `移除 ${pack.name}？`, message: "其文件会从 Documents/Distra/IconPacks 中删除。", confirmText: "移除", destructive: true })) return;
         if (settings.iconPack === pack.id) await select(null);
         await removePack(pack.id);
         setState("missing");
@@ -73,15 +73,15 @@ function DownloadRow({ pack, installed, bundled, onChange }: { pack: Downloadabl
     };
 
     if (bundled && state !== "installed" && !running) {
-        return <TableRow label={pack.name} subLabel={`Included with this build · ${pack.credit}`} icon={<Icon name="CheckmarkLargeIcon" />} />;
+        return <TableRow label={pack.name} subLabel={`此构建已内置 · ${pack.credit}`} icon={<Icon name="CheckmarkLargeIcon" />} />;
     }
 
     const subLabel = running
-        ? `Downloading… ${current!.done} of ${current!.total || "?"} files`
-        : current?.error ? `Failed: ${current.error}`
-            : state === "installed" ? `Downloaded · tap to remove · ${pack.credit}`
-                : state === "outdated" ? `Update available · tap to update · ${pack.credit}`
-                    : state === "partial" ? `Partly downloaded · tap to finish · ${pack.credit}`
+        ? `正在下载…… ${current!.done}/${current!.total || "?"} 个文件`
+        : current?.error ? `失败：${current.error}`
+            : state === "installed" ? `已下载 · 点击移除 · ${pack.credit}`
+                : state === "outdated" ? `有可用更新 · 点击更新 · ${pack.credit}`
+                    : state === "partial" ? `已部分下载 · 点击完成 · ${pack.credit}`
                         : `${pack.description} · ${pack.credit}`;
 
     return (
@@ -115,19 +115,19 @@ export default function IconPacks() {
                             key={pack.id}
                             label={pack.name}
                             subLabel={[
-                                pack.source === "bundled" ? "Included with this build" : "Documents/Distra/IconPacks",
-                                applied === pack.id ? "applied" : settings.iconPack === pack.id ? "applies after reload" : null,
+                                pack.source === "bundled" ? "此构建已内置" : "Documents/Distra/IconPacks",
+                                applied === pack.id ? "已应用" : settings.iconPack === pack.id ? "重新加载后应用" : null,
                             ].filter(Boolean).join(" · ")}
                             icon={<Icon name="PaintPaletteIcon" />}
                             trailing={settings.iconPack === pack.id ? <Check /> : undefined}
                             onPress={() => select(pack.id)}
                         />
                     ))}
-                    {error ? <TableRow label="Couldn't list icon packs" subLabel={errorToString(error)} icon={<Icon name="ic_warning_24px" />} /> : null}
-                    <TableRow label={loading ? "Loading…" : "Refresh"} icon={<Icon name="RefreshIcon" />} onPress={reload} />
+                    {error ? <TableRow label="无法列出图标包" subLabel={errorToString(error)} icon={<Icon name="ic_warning_24px" />} /> : null}
+                    <TableRow label={loading ? "正在加载……" : "刷新"} icon={<Icon name="RefreshIcon" />} onPress={reload} />
                 </TableRowGroup>
 
-                <TableRowGroup title="Download">
+                <TableRowGroup title="下载">
                     {DOWNLOADABLE_PACKS.map(pack => (
                         <DownloadRow
                             key={pack.id}
@@ -140,10 +140,7 @@ export default function IconPacks() {
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Packs replace Discord's bundled images and mirror the app's assets folder layout (for example
-                    rosiecord's Plumpy and Iconsax packs, which can be downloaded above). Add another pack by
-                    copying its folder into Distra/IconPacks using the Files app. Packs made for older Discord versions only replace the
-                    icons that still exist.
+                    图标包会替换 Discord 的内置图片，并遵循应用的资源目录结构。你可以使用“文件”应用将其他图标包文件夹复制到 Distra/IconPacks。为旧版 Discord 制作的图标包只会替换当前仍存在的图标。
                 </Text>
             </Stack>
         </ScrollView>

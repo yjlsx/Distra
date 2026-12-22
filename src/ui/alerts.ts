@@ -5,8 +5,9 @@
 import { Alert } from "react-native";
 
 import { findByPropsLazy } from "@/metro";
+import { zh } from "@/ui/i18n/zh-Hans";
 
-export function confirm({ title, message, confirmText = "OK", cancelText = "Cancel", destructive = false }: {
+export function confirm({ title, message, confirmText = zh.ok, cancelText = zh.cancel, destructive = false }: {
     title: string;
     message?: string;
     confirmText?: string;
@@ -21,7 +22,7 @@ export function confirm({ title, message, confirmText = "OK", cancelText = "Canc
     });
 }
 
-export function prompt({ title, message, defaultValue = "", confirmText = "OK" }: {
+export function prompt({ title, message, defaultValue = "", confirmText = zh.ok }: {
     title: string;
     message?: string;
     defaultValue?: string;
@@ -29,7 +30,7 @@ export function prompt({ title, message, defaultValue = "", confirmText = "OK" }
 }): Promise<string | null> {
     return new Promise(resolve => {
         Alert.prompt(title, message, [
-            { text: "Cancel", style: "cancel", onPress: () => resolve(null) },
+            { text: zh.cancel, style: "cancel", onPress: () => resolve(null) },
             { text: confirmText, onPress: (value?: string) => resolve(value ?? "") },
         ], "plain-text", defaultValue);
     });
@@ -64,9 +65,9 @@ export interface InputAlertOptions {
 }
 
 /** Vendetta's `showInputAlert`, backed by the system prompt. */
-export function showInputAlert({ title = "", confirmText = "OK", cancelText = "Cancel", onConfirm, initialValue = "", secureTextEntry }: InputAlertOptions) {
+export function showInputAlert({ title = "", confirmText = zh.ok, cancelText = zh.cancel, onConfirm, initialValue = "", secureTextEntry }: InputAlertOptions) {
     Alert.prompt(title, undefined, [
         { text: cancelText, style: "cancel" },
-        { text: confirmText, onPress: (value?: string) => void Promise.resolve(onConfirm(value ?? "")).catch(e => Alert.alert("Error", String(e))) },
+        { text: confirmText, onPress: (value?: string) => void Promise.resolve(onConfirm(value ?? "")).catch(e => Alert.alert("错误", String(e))) },
     ], secureTextEntry ? "secure-text" : "plain-text", initialValue);
 }

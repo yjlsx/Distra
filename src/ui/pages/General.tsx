@@ -18,13 +18,13 @@ function InfoRow({ label, value, icon }: { label: string; value: string; icon: s
 }
 
 async function reloadWithConfirm(reason: string) {
-    if (await confirm({ title: "Reload Discord?", message: reason, confirmText: "Reload" })) reloadApp();
+    if (await confirm({ title: "重新加载 Discord？", message: reason, confirmText: "重新加载" })) reloadApp();
 }
 
 function installTypeLabel(): string {
     if (loader.installType === "livecontainer") return "LiveContainer";
-    if (loader.installType === "jailbreak" || loader.jailbroken) return "Jailbreak tweak";
-    return "Injected IPA";
+    if (loader.installType === "jailbreak" || loader.jailbroken) return "越狱 tweak";
+    return "注入式 IPA";
 }
 
 export default function General() {
@@ -43,8 +43,8 @@ export default function General() {
     const channel = otaChannel();
 
     const safeModeReason = loader.safeMode.reason === "crash-loop"
-        ? `Discord failed to start ${loader.safeMode.failedBoots} times in a row, so plugins and icon packs were not loaded.`
-        : "Plugins and icon packs are not loaded.";
+        ? `Discord 连续 ${loader.safeMode.failedBoots} 次启动失败，因此未加载插件和图标包。`
+        : "未加载插件和图标包。";
 
     const bundleTag = loader.bundle.source === "ota"
         ? `${DISTRA_VERSION} (${DISTRA_COMMIT}, OTA)`
@@ -56,9 +56,9 @@ export default function General() {
         try {
             const result = await checkForOtaUpdate({ manual: true });
             if (result.state === "staged") {
-                reloadWithConfirm(`Distra ${result.version} was verified and staged. Reload now to apply it.`);
+                reloadWithConfirm(`Distra ${result.version} 已验证并准备就绪。现在重新加载以应用更新。`);
             } else if (result.state === "up-to-date") {
-                showToast(`Up to date (${result.version})`, findAssetId("CheckmarkLargeIcon"));
+                showToast(`已是最新版本（${result.version}）`, findAssetId("CheckmarkLargeIcon"));
             } else if (result.state === "unavailable") {
                 showToast(result.reason, findAssetId("CircleInformationIcon"));
             } else if (result.state === "error") {
@@ -71,9 +71,9 @@ export default function General() {
 
     async function handleRevertOta() {
         const ok = await confirm({
-            title: "Revert to embedded bundle?",
-            message: "Deletes downloaded OTA JS updates and reloads with the bundle embedded in Distra.dylib.",
-            confirmText: "Revert & reload",
+            title: "恢复内置脚本？",
+            message: "删除已下载的 OTA JavaScript 更新，并使用 Distra.dylib 中内置的脚本重新加载。",
+            confirmText: "恢复并重新加载",
             destructive: true,
         });
         if (!ok) return;
@@ -85,10 +85,10 @@ export default function General() {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 {loader.safeMode.enabled && (
-                    <TableRowGroup title="Safe Mode">
-                        <TableRow label="Safe mode is active" subLabel={safeModeReason} icon={<Icon name="ic_warning_24px" />} />
+                    <TableRowGroup title="安全模式">
+                        <TableRow label="安全模式已启用" subLabel={safeModeReason} icon={<Icon name="ic_warning_24px" />} />
                         <TableRow
-                            label="Exit safe mode and reload"
+                            label="退出安全模式并重新加载"
                             icon={<Icon name="RetryIcon" />}
                             onPress={() => {
                                 loaderConfig.safeMode = false;
@@ -99,57 +99,57 @@ export default function General() {
                     </TableRowGroup>
                 )}
 
-                <TableRowGroup title="Info">
+                <TableRowGroup title="信息">
                     <InfoRow label="Distra" value={bundleTag} icon="ic_badge_staff" />
-                    <InfoRow label="Loader" value={`${loader.name} ${loader.version}`} icon="SettingsIcon" />
+                    <InfoRow label="加载器" value={`${loader.name} ${loader.version}`} icon="SettingsIcon" />
                     <InfoRow label="Discord" value={`${loader.discord.version} (${loader.discord.build})`} icon="CircleInformationIcon" />
-                    <InfoRow label="Install type" value={installTypeLabel()} icon="MobilePhoneIcon" />
+                    <InfoRow label="安装方式" value={installTypeLabel()} icon="MobilePhoneIcon" />
                 </TableRowGroup>
 
                 {otaStatus && (
-                    <TableRowGroup title="Updates">
+                    <TableRowGroup title="更新">
                         <TableSwitchRow
-                            label="Automatic JS updates"
-                            subLabel="Pull signed JS bundle fixes without re-sideloading the IPA. Rolls back automatically if an update crashes on boot."
+                            label="自动更新 JavaScript"
+                            subLabel="无需重新安装 IPA 即可获取签名的 JavaScript 修复包。如果更新导致启动崩溃，系统会自动回滚。"
                             icon={<Icon name="DownloadIcon" />}
                             value={otaEnabled}
                             onValueChange={(enabled: boolean) => void (loaderConfig.ota = { channel, ...loaderConfig.ota, enabled })}
                         />
                         <TableRow
-                            label="Update channel"
-                            subLabel="Tap to switch between Stable releases and Beta main builds."
+                            label="更新频道"
+                            subLabel="点击在稳定版和 Beta 主分支构建之间切换。"
                             icon={<Icon name="BeakerIcon" />}
-                            trailing={<TableRowTrailingText text={channel === "beta" ? "Beta" : "Stable"} />}
+                            trailing={<TableRowTrailingText text={channel === "beta" ? "Beta" : "稳定版"} />}
                             onPress={() => {
                                 const next = channel === "beta" ? "stable" : "beta";
                                 loaderConfig.ota = { enabled: otaEnabled, ...loaderConfig.ota, channel: next };
                             }}
                         />
                         <TableRow
-                            label={checking ? "Checking for updates..." : "Check for updates"}
-                            subLabel={`Embedded: ${otaStatus.embeddedVersion}${otaStatus.active ? ` | Active OTA: ${otaStatus.active.version}` : ""}`}
+                            label={checking ? "正在检查更新……" : "检查更新"}
+                            subLabel={`内置版本：${otaStatus.embeddedVersion}${otaStatus.active ? ` | 当前 OTA：${otaStatus.active.version}` : ""}`}
                             icon={<Icon name="RetryIcon" />}
                             onPress={handleCheckUpdates}
                         />
                         {otaStatus.pending && !(loader.bundle.source === "ota" && loader.bundle.pending && loader.bundle.version === otaStatus.pending.version) && (
                             <TableRow
-                                label={`Reload to apply ${otaStatus.pending.version}`}
-                                subLabel="Signed update is staged and ready."
+                                label={`重新加载以应用 ${otaStatus.pending.version}`}
+                                subLabel="签名更新已准备就绪。"
                                 icon={<Icon name="CheckmarkLargeIcon" />}
-                                onPress={() => reloadWithConfirm(`Apply staged update ${otaStatus.pending!.version}?`)}
+                                onPress={() => reloadWithConfirm(`应用已准备的更新 ${otaStatus.pending!.version}？`)}
                             />
                         )}
                         {otaStatus.lastRollback && (
                             <TableRow
-                                label={`Rolled back ${otaStatus.lastRollback.version}`}
-                                subLabel={`Reason: ${otaStatus.lastRollback.reason}. Using the previous working bundle.`}
+                                label={`已回滚 ${otaStatus.lastRollback.version}`}
+                                subLabel={`原因：${otaStatus.lastRollback.reason}。正在使用上一个可用脚本包。`}
                                 icon={<Icon name="WarningIcon" />}
                             />
                         )}
                         {(otaStatus.active || otaStatus.pending || loader.bundle.source === "ota") && (
                             <TableRow
-                                label="Revert to embedded bundle"
-                                subLabel="Clear downloaded OTA updates and use the bundle inside Distra.dylib."
+                                label="恢复内置脚本"
+                                subLabel="清除已下载的 OTA 更新，并使用 Distra.dylib 中的脚本包。"
                                 icon={<Icon name="TrashIcon" />}
                                 onPress={handleRevertOta}
                             />
@@ -157,28 +157,28 @@ export default function General() {
                     </TableRowGroup>
                 )}
 
-                <TableRowGroup title="Actions">
+                <TableRowGroup title="操作">
                     <TableRow
-                        label="Reload Discord"
+                        label="重新加载 Discord"
                         icon={<Icon name="RetryIcon" />}
-                        onPress={() => reloadWithConfirm("Restarts Discord's JavaScript without closing the app.")}
+                        onPress={() => reloadWithConfirm("重新启动 Discord 的 JavaScript，不会关闭应用。")}
                     />
                 </TableRowGroup>
 
-                <TableRowGroup title="Options">
+                <TableRowGroup title="选项">
                     <TableSwitchRow
-                        label="Safe mode"
-                        subLabel="Start without plugins or icon packs. Applies after reloading."
+                        label="安全模式"
+                        subLabel="不加载插件和图标包启动。重新加载后生效。"
                         icon={<Icon name="ShieldIcon" />}
                         value={loaderConfig.safeMode}
                         onValueChange={(value: boolean) => {
                             loaderConfig.safeMode = value;
-                            reloadWithConfirm(value ? "Safe mode turns on after a reload." : "Safe mode turns off after a reload.");
+                            reloadWithConfirm(value ? "重新加载后将启用安全模式。" : "重新加载后将停用安全模式。");
                         }}
                     />
                     <TableSwitchRow
-                        label="Developer settings"
-                        subLabel="Shows the Developer page."
+                        label="开发者设置"
+                        subLabel="显示开发者页面。"
                         icon={<Icon name="WrenchIcon" />}
                         value={settings.developerSettings}
                         onValueChange={(value: boolean) => void (settings.developerSettings = value)}
@@ -186,7 +186,7 @@ export default function General() {
                 </TableRowGroup>
 
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Plugins run with full access to your Discord account. Only install plugins you trust.
+                    插件可以完全访问你的 Discord 账号。请只安装你信任的插件。
                 </Text>
             </Stack>
         </ScrollView>

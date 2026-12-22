@@ -26,11 +26,11 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 const Check = () => <TableRow.Icon source={findAssetId("CheckmarkLargeIcon")} />;
 
 export const BASE_LABELS: Record<"auto" | BaseTheme, string> = {
-    auto: "Match Discord",
-    dark: "Ash",
-    darker: "Dark",
-    midnight: "Onyx",
-    light: "Light",
+    auto: "跟随 Discord",
+    dark: "灰烬",
+    darker: "深色",
+    midnight: "曜石",
+    light: "浅色",
 };
 
 const FORMAT_LABELS = { vendetta: "Vendetta", bunny: "Bunny", enmity: "Enmity" };
@@ -46,10 +46,10 @@ export function Swatches({ colors }: { colors: string[] }) {
 }
 
 export function describe(info: ReturnType<typeof themeInfo>) {
-    if (!info) return "Unreadable theme";
+    if (!info) return "无法读取主题";
     const authors = info.authors.map(author => author.name).join(", ");
     const modes = info.modes === "both" ? "dark & light" : info.modes;
-    return [authors && `by ${authors}`, `${FORMAT_LABELS[info.format]} · ${modes}`].filter(Boolean).join(" · ");
+    return [authors && `作者：${authors}`, `${FORMAT_LABELS[info.format]} · ${modes}`].filter(Boolean).join(" · ");
 }
 
 function run(action: () => unknown, success?: string) {
@@ -57,64 +57,64 @@ function run(action: () => unknown, success?: string) {
         action();
         if (success) showToast(success);
     } catch (e) {
-        Alert.alert("Theme error", errorToString(e));
+        Alert.alert("主题错误", errorToString(e));
     }
 }
 
 function chooseBase() {
-    Alert.alert("Base theme", "What the theme falls back to for anything it doesn't colour. Themes with only dark colours use them on Onyx too.", [
+    Alert.alert("基础主题", "主题没有设置颜色的部分会使用基础主题。只有深色配色的主题在曜石模式下也会使用这些颜色。", [
         ...(Object.keys(BASE_LABELS) as (keyof typeof BASE_LABELS)[]).map(base => ({
             text: `${BASE_LABELS[base]}${themeState.base === base ? " ✓" : ""}`,
             onPress: () => run(() => setBase(base)),
         })),
-        { text: "Cancel", style: "cancel" as const },
+        { text: "取消", style: "cancel" as const },
     ]);
 }
 
 async function installLink() {
-    const url = await prompt({ title: "Install theme", message: "Link to a theme's .json file", confirmText: "Install" });
+    const url = await prompt({ title: "安装主题", message: "主题 .json 文件的链接", confirmText: "安装" });
     if (!url) return;
-    if (!isHttpUrl(url.trim())) return Alert.alert("Install theme", "That doesn't look like a link.");
+    if (!isHttpUrl(url.trim())) return Alert.alert("安装主题", "这看起来不是有效的链接。");
     try {
         const theme = await installFromUrl(url);
-        if (await confirm({ title: `Installed ${themeInfo(theme)?.name ?? "theme"}`, message: "Apply it now?", confirmText: "Apply" })) run(() => selectTheme(theme.id));
+        if (await confirm({ title: `已安装 ${themeInfo(theme)?.name ?? "主题"}`, message: "现在应用吗？", confirmText: "应用" })) run(() => selectTheme(theme.id));
     } catch (e) {
-        Alert.alert("Couldn't install the theme", errorToString(e));
+        Alert.alert("主题安装失败", errorToString(e));
     }
 }
 
 async function installClipboard() {
     const text = await clipboard.getString();
-    if (!text?.trim()) return Alert.alert("Paste theme", "The clipboard is empty.");
+    if (!text?.trim()) return Alert.alert("粘贴主题", "剪贴板为空。");
     if (isHttpUrl(text.trim())) {
         try {
             const theme = await installFromUrl(text);
-            return run(() => selectTheme(theme.id), `Applied ${themeInfo(theme)?.name ?? "theme"}`);
+            return run(() => selectTheme(theme.id), `已应用 ${themeInfo(theme)?.name ?? "主题"}`);
         } catch (e) {
-            return Alert.alert("Couldn't install the theme", errorToString(e));
+            return Alert.alert("主题安装失败", errorToString(e));
         }
     }
     try {
         const theme = installFromText(text);
-        run(() => selectTheme(theme.id), `Applied ${themeInfo(theme)?.name ?? "theme"}`);
+        run(() => selectTheme(theme.id), `已应用 ${themeInfo(theme)?.name ?? "主题"}`);
     } catch (e) {
-        Alert.alert("Couldn't install the theme", errorToString(e));
+        Alert.alert("主题安装失败", errorToString(e));
     }
 }
 
 function themeActions(theme: InstalledTheme) {
     const info = themeInfo(theme);
     Alert.alert(info?.name ?? theme.id, [describe(info), info?.description].filter(Boolean).join("\n\n"), [
-        ...(theme.url ? [{ text: "Copy link", onPress: () => { clipboard.setString(theme.url!); showToast("Copied"); } }] : []),
-        { text: "Copy theme file", onPress: () => { clipboard.setString(JSON.stringify(theme.manifest, null, 2)); showToast("Copied"); } },
+        ...(theme.url ? [{ text: "复制链接", onPress: () => { clipboard.setString(theme.url!); showToast("已复制"); } }] : []),
+        { text: "复制主题文件", onPress: () => { clipboard.setString(JSON.stringify(theme.manifest, null, 2)); showToast("已复制"); } },
         {
-            text: "Remove",
+            text: "移除",
             style: "destructive" as const,
             onPress: async () => {
-                if (await confirm({ title: `Remove ${info?.name ?? "theme"}?`, confirmText: "Remove", destructive: true })) run(() => removeTheme(theme.id));
+                if (await confirm({ title: `移除 ${info?.name ?? "主题"}？`, confirmText: "移除", destructive: true })) run(() => removeTheme(theme.id));
             },
         },
-        { text: "Cancel", style: "cancel" as const },
+        { text: "取消", style: "cancel" as const },
     ]);
 }
 
@@ -126,10 +126,10 @@ export default function Themes() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Theme">
+                <TableRowGroup title="主题">
                     <TableRow
-                        label="Discord default"
-                        subLabel="No theme"
+                        label="Discord 默认"
+                        subLabel="不使用主题"
                         icon={<Icon name="PaintPaletteIcon" />}
                         trailing={themeState.selected === null ? <Check /> : undefined}
                         onPress={() => run(() => selectTheme(null))}
@@ -151,47 +151,46 @@ export default function Themes() {
                     })}
                 </TableRowGroup>
 
-                <TableRowGroup title="Add themes">
+                <TableRowGroup title="添加主题">
                     <TableRow
-                        label="Theme Library"
-                        subLabel="Themes that come with Distra"
+                        label="主题库"
+                        subLabel="Distra 内置的主题"
                         icon={<Icon name="GridSquareIcon" />}
                         arrow
-                        onPress={() => import("./ThemeLibrary").then(({ default: Library }) => openPage("Theme Library", Library, navigation))}
+                        onPress={() => import("./ThemeLibrary").then(({ default: Library }) => openPage("主题库", Library, navigation))}
                     />
-                    <TableRow label="Install from link" icon={<Icon name="LinkIcon" />} onPress={installLink} />
-                    <TableRow label="Paste from clipboard" subLabel="A theme link or theme file" icon={<Icon name="ClipboardListIcon" />} onPress={installClipboard} />
+                    <TableRow label="从链接安装" icon={<Icon name="LinkIcon" />} onPress={installLink} />
+                    <TableRow label="从剪贴板粘贴" subLabel="主题链接或主题文件" icon={<Icon name="ClipboardListIcon" />} onPress={installClipboard} />
                 </TableRowGroup>
 
-                <TableRowGroup title="Options">
+                <TableRowGroup title="选项">
                     <TableRow
-                        label="Base theme"
-                        subLabel="What themes fall back to"
+                        label="基础主题"
+                        subLabel="主题的回退配色"
                         icon={<Icon name="SettingsIcon" />}
                         trailing={<TableRowTrailingText text={BASE_LABELS[themeState.base]} />}
                         onPress={chooseBase}
                     />
                     <TableSwitchRow
-                        label="Hide theme backgrounds"
-                        subLabel="Keep the chat background plain even if the theme has an image"
+                        label="隐藏主题背景"
+                        subLabel="即使主题包含图片，也保持聊天背景纯色"
                         icon={<Icon name="ImageIcon" />}
                         value={themeState.hideBackground}
                         onValueChange={(value: boolean) => run(() => setHideBackground(value))}
                     />
                     <TableRow
-                        label="Update themes"
-                        subLabel="Re-download themes installed from links"
+                        label="更新主题"
+                        subLabel="重新下载从链接安装的主题"
                         icon={<Icon name="DownloadIcon" />}
                         onPress={async () => {
                             const failed = await updateThemes();
-                            showToast(failed ? `${failed} theme${failed === 1 ? "" : "s"} couldn't be updated` : "Themes updated");
+                            showToast(failed ? `${failed} 个主题更新失败` : "主题已更新");
                         }}
                     />
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Distra reads Vendetta, Bunny and Enmity theme files. Hold a theme for more options. Themes only change
-                    how Discord looks on this device; your Discord appearance setting is left as it is.
+                    Distra 支持读取 Vendetta、Bunny 和 Enmity 主题文件。长按主题查看更多选项。主题只会改变本设备上的 Discord 外观，不会修改 Discord 的外观设置。
                 </Text>
             </Stack>
         </ScrollView>

@@ -21,19 +21,19 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 
 type Filter = "all" | "enabled" | "vendetta" | "enmity";
 const FILTERS: Record<Filter, string> = {
-    all: "All plugins",
-    enabled: "Enabled",
+    all: "全部插件",
+    enabled: "已启用",
     vendetta: "Vendetta / Bunny / Revenge",
-    enmity: "Enmity (legacy)",
+    enmity: "Enmity（旧版）",
 };
 
 function chooseFilter(current: Filter, onChange: (filter: Filter) => void) {
-    Alert.alert("Show", undefined, [
+    Alert.alert("显示", undefined, [
         ...(Object.keys(FILTERS) as Filter[]).map(filter => ({
             text: `${FILTERS[filter]}${filter === current ? " ✓" : ""}`,
             onPress: () => onChange(filter),
         })),
-        { text: "Cancel", style: "cancel" as const },
+        { text: "取消", style: "cancel" as const },
     ]);
 }
 
@@ -47,9 +47,9 @@ const matches = (record: PluginRecord, query: string, filter: Filter) => {
 };
 
 function statusLabel(record: PluginRecord) {
-    if (record.error) return "Failed to start";
-    if (record.enabled) return "Enabled";
-    if (record.builtin?.status === "warning") return "Has known issues";
+    if (record.error) return "启动失败";
+    if (record.enabled) return "已启用";
+    if (record.builtin?.status === "warning") return "存在已知问题";
     return null;
 }
 
@@ -73,20 +73,20 @@ export default function PluginLibrary() {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }} keyboardShouldPersistTaps="handled">
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <Stack spacing={12}>
-                    <TextInput placeholder="Search plugins" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
+                    <TextInput placeholder="搜索插件" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
                     <TableRowGroup>
                         <TableRow
-                            label={`Showing: ${FILTERS[filter]}`}
-                            subLabel={`${list.length} of ${Object.keys(builtins).length}`}
+                            label={`当前显示：${FILTERS[filter]}`}
+                            subLabel={`${Object.keys(builtins).length} 个中的 ${list.length} 个`}
                             icon={<Icon name="ChannelListMagnifyingGlassIcon" />}
                             onPress={() => chooseFilter(filter, setFilter)}
                         />
                     </TableRowGroup>
                 </Stack>
 
-                <TableRowGroup title="Included with Distra">
+                <TableRowGroup title="Distra 内置">
                     {list.length === 0 ? (
-                        <TableRow label="No matching plugins" icon={<Icon name="PuzzlePieceIcon" />} />
+                        <TableRow label="没有匹配的插件" icon={<Icon name="PuzzlePieceIcon" />} />
                     ) : list.map(record => (
                         <TableRow
                             key={record.id}
@@ -104,7 +104,7 @@ export default function PluginLibrary() {
                 </TableRowGroup>
 
                 {extras.length > 0 && (
-                    <TableRowGroup title="More plugins (installed from their authors)">
+                    <TableRowGroup title="更多插件（从作者处安装）">
                         {extras.map(plugin => {
                             const isInstalled = installed.has(normalizeUrl(plugin.installUrl));
                             return (
@@ -117,9 +117,9 @@ export default function PluginLibrary() {
                                     onPress={async () => {
                                         try {
                                             const record = await installPlugin(plugin.installUrl, "vendetta");
-                                            showToast(`Installed ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
+                                            showToast(`已安装 ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
                                         } catch (e) {
-                                            Alert.alert("Install failed", errorToString(e));
+                                            Alert.alert("安装失败", errorToString(e));
                                         }
                                     }}
                                 />
@@ -129,8 +129,7 @@ export default function PluginLibrary() {
                 )}
 
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Built-in plugins are written by their respective authors and shipped under their own licenses.
-                    Enable only what you need; every plugin runs with full access to your account.
+                    内置插件由各自作者编写，并按照作者的许可证提供。请只启用你需要的插件，每个插件都可以完全访问你的账号。
                 </Text>
             </Stack>
         </ScrollView>

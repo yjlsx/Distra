@@ -136,7 +136,7 @@ function patchRendererConfig(rendererConfig: any) {
     logger.info(`Patched SETTING_RENDERER_CONFIG (${Object.keys(originalConfig ?? {}).length} rows)`);
 }
 
-const PLUGIN_SECTION = "Plugin Settings";
+const PLUGIN_SECTION = "插件设置";
 
 /**
  * Plugins pin their own settings row by appending a key to the Distra section's `settings`.

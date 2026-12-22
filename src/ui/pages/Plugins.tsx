@@ -23,27 +23,27 @@ export const authorsOf = (record: PluginRecord) =>
 
 function chooseFlavor(): Promise<PluginFlavor | "auto" | null> {
     return new Promise(resolve => {
-        Alert.alert("Plugin type", "Auto-detect works for most plugins. Pick a type if detection gets it wrong.", [
-            { text: "Auto-detect", onPress: () => resolve("auto") },
+        Alert.alert("插件类型", "自动检测适用于大多数插件。如果检测错误，请手动选择类型。", [
+            { text: "自动检测", onPress: () => resolve("auto") },
             ...Object.values(flavors).map(flavor => ({ text: flavor.label, onPress: () => resolve(flavor.flavor) })),
-            { text: "Cancel", style: "cancel" as const, onPress: () => resolve(null) },
+            { text: "取消", style: "cancel" as const, onPress: () => resolve(null) },
         ]);
     });
 }
 
 async function promptInstall(advanced: boolean) {
-    const url = await prompt({ title: "Install plugin", message: "Plugin URL (folder with manifest.json, or a .js file)", confirmText: "Install" });
+    const url = await prompt({ title: "安装插件", message: "插件 URL（包含 manifest.json 的文件夹，或 .js 文件）", confirmText: "安装" });
     if (!url) return;
-    if (!isHttpUrl(url.trim())) return void showToast("That doesn't look like a URL", findAssetId("ic_warning_24px"));
+    if (!isHttpUrl(url.trim())) return void showToast("这看起来不是有效的 URL", findAssetId("ic_warning_24px"));
 
     const flavor = advanced ? await chooseFlavor() : "auto";
     if (!flavor) return;
 
     try {
         const record = await installPlugin(url, flavor === "auto" ? undefined : flavor);
-        showToast(`Installed ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
+        showToast(`已安装 ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
     } catch (e) {
-        Alert.alert("Install failed", errorToString(e));
+        Alert.alert("安装失败", errorToString(e));
     }
 }
 
@@ -63,7 +63,7 @@ export function PluginDetails({ id }: { id: string }) {
             await action();
             if (success) showToast(success, findAssetId("CheckmarkLargeIcon"));
         } catch (e) {
-            Alert.alert("Something went wrong", errorToString(e));
+            Alert.alert("发生错误", errorToString(e));
         } finally {
             setBusy(false);
         }
@@ -79,46 +79,46 @@ export function PluginDetails({ id }: { id: string }) {
                 </Stack>
 
                 {builtin?.warning ? (
-                    <TableRowGroup title="Known issue">
-                        <TableRow label="Note from the community plugin list" subLabel={builtin.warning} icon={<Icon name="ic_warning_24px" />} />
+                    <TableRowGroup title="已知问题">
+                        <TableRow label="社区插件列表中的提示" subLabel={builtin.warning} icon={<Icon name="ic_warning_24px" />} />
                     </TableRowGroup>
                 ) : null}
                 {builtin?.status === "legacy" ? (
-                    <TableRowGroup title="Legacy plugin">
+                    <TableRowGroup title="旧版插件">
                         <TableRow
-                            label="Written for Enmity"
-                            subLabel="Enmity was discontinued in 2024, so this plugin targets an older Discord and may not work."
+                            label="为 Enmity 编写"
+                            subLabel="Enmity 已于 2024 年停止维护，此插件面向旧版 Discord，可能无法正常工作。"
                             icon={<Icon name="ic_warning_24px" />}
                         />
                     </TableRowGroup>
                 ) : null}
 
                 {record.error && (
-                    <TableRowGroup title="Last error">
-                        <TableRow label="Failed to start" subLabel={record.error.split("\n").slice(0, 4).join("\n")} icon={<Icon name="ic_warning_24px" />} />
+                    <TableRowGroup title="上次错误">
+                        <TableRow label="启动失败" subLabel={record.error.split("\n").slice(0, 4).join("\n")} icon={<Icon name="ic_warning_24px" />} />
                     </TableRowGroup>
                 )}
 
-                <TableRowGroup title="Plugin">
+                <TableRowGroup title="插件">
                     <TableSwitchRow
-                        label="Enabled"
-                        subLabel={isSafeMode() ? "Safe mode is active; changes apply after leaving it." : undefined}
+                        label="已启用"
+                        subLabel={isSafeMode() ? "安全模式已启用，退出安全模式后应用更改。" : undefined}
                         icon={<Icon name="PuzzlePieceIcon" />}
                         value={record.enabled}
                         disabled={busy}
                         onValueChange={(value: boolean) => run(async () => {
                             if (!record.builtin?.requiresRestart) return value ? enablePlugin(id) : disablePlugin(id);
                             const restart = await confirm({
-                                title: `Restart to ${value ? "enable" : "disable"} ${record.manifest.name}?`,
-                                message: "This plugin changes parts of Discord that are already on screen, so it can only be switched on or off with a restart.",
-                                confirmText: "Restart",
+                                title: `重新加载以${value ? "启用" : "停用"} ${record.manifest.name}？`,
+                                message: "此插件会修改当前已显示的 Discord 内容，只能通过重新加载来启用或停用。",
+                                confirmText: "重新加载",
                             });
                             if (restart) await setEnabledAndRestart(id, value);
                         })}
                     />
                     {!builtin && (
                         <TableSwitchRow
-                            label="Update automatically"
+                            label="自动更新"
                             icon={<Icon name="DownloadIcon" />}
                             value={record.autoUpdate}
                             onValueChange={(value: boolean) => void (record.autoUpdate = value)}
@@ -126,7 +126,7 @@ export function PluginDetails({ id }: { id: string }) {
                     )}
                     {Settings && (
                         <TableRow
-                            label="Settings"
+                            label="设置"
                             icon={<Icon name="SettingsIcon" />}
                             arrow
                             onPress={() => openPage(record.manifest.name, () => <ErrorBoundary><Settings /></ErrorBoundary>, navigation)}
@@ -134,17 +134,17 @@ export function PluginDetails({ id }: { id: string }) {
                     )}
                 </TableRowGroup>
 
-                <TableRowGroup title="Details">
-                    <TableRow label="Type" icon={<Icon name="AppsIcon" />} trailing={<TableRowTrailingText text={flavors[record.flavor].label} />} />
+                <TableRowGroup title="详情">
+                    <TableRow label="类型" icon={<Icon name="AppsIcon" />} trailing={<TableRowTrailingText text={flavors[record.flavor].label} />} />
                     {record.manifest.version ? (
-                        <TableRow label="Version" icon={<Icon name="CircleInformationIcon" />} trailing={<TableRowTrailingText text={String(record.manifest.version)} />} />
+                        <TableRow label="版本" icon={<Icon name="CircleInformationIcon" />} trailing={<TableRowTrailingText text={String(record.manifest.version)} />} />
                     ) : null}
-                    <TableRow label="Running" icon={<Icon name="RefreshIcon" />} trailing={<TableRowTrailingText text={isRunning(id) ? "Yes" : "No"} />} />
+                    <TableRow label="运行中" icon={<Icon name="RefreshIcon" />} trailing={<TableRowTrailingText text={isRunning(id) ? "是" : "否"} />} />
                     {builtin ? (
                         <>
-                            <TableRow label="License" icon={<Icon name="FileIcon" />} trailing={<TableRowTrailingText text={builtin.source.license} />} />
+                            <TableRow label="许可证" icon={<Icon name="FileIcon" />} trailing={<TableRowTrailingText text={builtin.source.license} />} />
                             <TableRow
-                                label="Source code"
+                                label="源代码"
                                 subLabel={`${builtin.source.repository.replace("https://github.com/", "")} @ ${builtin.source.commit.slice(0, 7)}${builtin.source.build === "upstream-prebuilt" ? " (author's build)" : ""}`}
                                 icon={<Icon name="LinkIcon" />}
                                 arrow
@@ -153,20 +153,20 @@ export function PluginDetails({ id }: { id: string }) {
                         </>
                     ) : (
                         <TableRow
-                            label="Copy install URL"
+                                label="复制安装 URL"
                             subLabel={record.id}
                             icon={<Icon name="LinkIcon" />}
                             onPress={() => {
                                 clipboard.setString(record.id);
-                                showToast("Copied", findAssetId("CopyIcon"));
+                                showToast("已复制", findAssetId("CopyIcon"));
                             }}
                         />
                     )}
                 </TableRowGroup>
 
-                {!builtin && <TableRowGroup title="Manage">
+                {!builtin && <TableRowGroup title="管理">
                     <TableRow
-                        label="Check for update"
+                        label="检查更新"
                         icon={<Icon name="RefreshIcon" />}
                         disabled={busy}
                         onPress={() => run(async () => {
@@ -175,15 +175,15 @@ export function PluginDetails({ id }: { id: string }) {
                                 await disablePlugin(id);
                                 await enablePlugin(id);
                             }
-                        }, "Plugin is up to date")}
+                        }, "插件已是最新版本")}
                     />
                     <TableRow
-                        label="Uninstall"
+                        label="卸载"
                         icon={<Icon name="TrashIcon" />}
                         variant="danger"
                         disabled={busy}
                         onPress={async () => {
-                            if (!await confirm({ title: `Uninstall ${record.manifest.name}?`, message: "Its settings are deleted too.", confirmText: "Uninstall", destructive: true })) return;
+                            if (!await confirm({ title: `卸载 ${record.manifest.name}？`, message: "插件设置也会被删除。", confirmText: "卸载", destructive: true })) return;
                             await run(() => uninstallPlugin(id));
                             navigation.goBack();
                         }}
@@ -204,33 +204,33 @@ export default function Plugins() {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 {isSafeMode() && (
-                    <Text variant="text-sm/medium" color="text-warning">Safe mode is active. Plugins are installed but not running.</Text>
+                    <Text variant="text-sm/medium" color="text-warning">安全模式已启用。插件已安装但不会运行。</Text>
                 )}
 
-                <TableRowGroup title="Built-in">
+                <TableRowGroup title="内置">
                     <TableRow
-                        label="Plugin Library"
-                        subLabel={`${Object.keys(builtins).length} plugins included with Distra, ${Object.values(builtins).filter(p => p.enabled).length} enabled`}
+                        label="插件库"
+                        subLabel={`Distra 内置 ${Object.keys(builtins).length} 个插件，已启用 ${Object.values(builtins).filter(p => p.enabled).length} 个`}
                         icon={<Icon name="AppsIcon" />}
                         arrow
-                        onPress={() => import("./PluginLibrary").then(({ default: Library }) => openPage("Plugin Library", Library, navigation))}
+                        onPress={() => import("./PluginLibrary").then(({ default: Library }) => openPage("插件库", Library, navigation))}
                     />
                 </TableRowGroup>
 
-                <TableRowGroup title="Install">
-                    <TableRow label="Install from URL" icon={<Icon name="PlusMediumIcon" />} onPress={() => promptInstall(false)} />
-                    <TableRow label="Install as specific type…" icon={<Icon name="WrenchIcon" />} onPress={() => promptInstall(true)} />
+                <TableRowGroup title="安装">
+                    <TableRow label="从 URL 安装" icon={<Icon name="PlusMediumIcon" />} onPress={() => promptInstall(false)} />
+                    <TableRow label="按指定类型安装……" icon={<Icon name="WrenchIcon" />} onPress={() => promptInstall(true)} />
                 </TableRowGroup>
 
-                <TableRowGroup title={`Installed (${records.length})`}>
+                <TableRowGroup title={`已安装（${records.length}）`}>
                     {records.length === 0 ? (
-                        <TableRow label="No plugins yet" subLabel="Vendetta, Bunny, Enmity and Aliucord plugins are supported." icon={<Icon name="PuzzlePieceIcon" />} />
+                        <TableRow label="还没有插件" subLabel="支持 Vendetta、Bunny、Enmity 和 Aliucord 插件。" icon={<Icon name="PuzzlePieceIcon" />} />
                     ) : records.map(record => (
                         <TableRow
                             key={record.id}
                             label={record.manifest.name}
                             subLabel={[
-                                record.error ? "Failed to start" : record.enabled ? "Enabled" : "Disabled",
+                                record.error ? "启动失败" : record.enabled ? "已启用" : "已停用",
                                 flavors[record.flavor].label,
                                 authorsOf(record),
                             ].filter(Boolean).join(" · ")}
