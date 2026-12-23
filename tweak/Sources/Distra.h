@@ -45,7 +45,7 @@ NSError *DSTError(NSString *message);
 
 #pragma mark - Loader config (DSTLoader.m)
 
-/** Documents/Distra/loader.json, merged over defaults. */
+/** Documents/Distra/loader.zh-Hans.json, merged over defaults. */
 NSDictionary *DSTLoaderConfig(void);
 BOOL DSTSetLoaderConfig(NSDictionary *config, NSError **error);
 

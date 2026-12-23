@@ -15,7 +15,7 @@ import { openPage } from "@/ui/settings";
 import { showToast } from "@/ui/toasts";
 
 import recommended from "../../../builtin-plugins/recommended.json";
-import { authorsOf, PluginDetails } from "./Plugins";
+import { authorsOf, descriptionOf, PluginDetails } from "./Plugins";
 
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
@@ -42,7 +42,7 @@ const matches = (record: PluginRecord, query: string, filter: Filter) => {
     if (filter === "vendetta" && record.flavor !== "vendetta") return false;
     if (filter === "enmity" && record.flavor !== "enmity") return false;
     if (!query) return true;
-    const haystack = `${record.manifest.name} ${record.manifest.description ?? ""} ${authorsOf(record) ?? ""}`.toLowerCase();
+    const haystack = [record.manifest.name, record.manifest.description, descriptionOf(record), authorsOf(record)].join(" ").toLowerCase();
     return query.toLowerCase().split(/\s+/).every(word => haystack.includes(word));
 };
 
@@ -77,7 +77,7 @@ export default function PluginLibrary() {
                     <TableRowGroup>
                         <TableRow
                             label={`当前显示：${FILTERS[filter]}`}
-                            subLabel={`${Object.keys(builtins).length} 个中的 ${list.length} 个`}
+                            subLabel={`显示 ${list.length} 个，共 ${Object.keys(builtins).length} 个`}
                             icon={<Icon name="ChannelListMagnifyingGlassIcon" />}
                             onPress={() => chooseFilter(filter, setFilter)}
                         />
@@ -93,7 +93,7 @@ export default function PluginLibrary() {
                             label={record.manifest.name}
                             subLabel={[
                                 statusLabel(record),
-                                record.manifest.description,
+                                descriptionOf(record),
                                 [flavors[record.flavor].label, authorsOf(record)].filter(Boolean).join(" · "),
                             ].filter(Boolean).join("\n")}
                             icon={<Icon name={record.error ? "ic_warning_24px" : record.enabled ? "CheckmarkLargeIcon" : "PuzzlePieceIcon"} />}
@@ -111,7 +111,7 @@ export default function PluginLibrary() {
                                 <TableRow
                                     key={plugin.installUrl}
                                     label={plugin.name}
-                                    subLabel={[plugin.description, `by ${plugin.authors.join(", ")}`, plugin.warning].filter(Boolean).join("\n")}
+                                    subLabel={[plugin.description, `作者：${plugin.authors.join(", ")}`, plugin.warning].filter(Boolean).join("\n")}
                                     icon={<Icon name={isInstalled ? "CheckmarkLargeIcon" : "DownloadIcon"} />}
                                     disabled={isInstalled}
                                     onPress={async () => {

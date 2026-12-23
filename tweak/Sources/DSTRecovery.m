@@ -33,14 +33,14 @@ void DSTShowRecoveryAlertIfNeeded(void) {
     if (![guard.safeModeReason isEqualToString:@"crash-loop"]) return;
 
     BOOL disabled = guard.mode == DSTBootModeDisabled;
-    NSString *title = disabled ? @"Distra was not loaded" : @"Distra is in safe mode";
+    NSString *title = disabled ? @"未加载 Distra" : @"Distra 已进入安全模式";
     NSString *message = disabled
-        ? [NSString stringWithFormat:@"Discord failed to start %ld times in a row, so it was started without Distra. Distra will load again on the next launch.", (long)guard.failedBoots]
-        : [NSString stringWithFormat:@"Discord failed to start %ld times in a row, so plugins and icon packs were not loaded. A recently installed or updated plugin is the most likely cause; you can disable it in Settings > Plugins.", (long)guard.failedBoots];
+        ? [NSString stringWithFormat:@"Discord 已连续 %ld 次启动失败，本次已跳过 Distra。下次启动时将重新加载 Distra。", (long)guard.failedBoots]
+        : [NSString stringWithFormat:@"Discord 已连续 %ld 次启动失败，本次已跳过插件和图标包。请在“设置 > 插件”中尝试停用近期安装或更新的插件。", (long)guard.failedBoots];
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
         DSTPresentWhenReady(alert, 10);
     });
 }

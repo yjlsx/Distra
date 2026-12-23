@@ -48,7 +48,7 @@ export function Swatches({ colors }: { colors: string[] }) {
 export function describe(info: ReturnType<typeof themeInfo>) {
     if (!info) return "无法读取主题";
     const authors = info.authors.map(author => author.name).join(", ");
-    const modes = info.modes === "both" ? "dark & light" : info.modes;
+    const modes = { both: "深色和浅色", dark: "深色", light: "浅色" }[info.modes];
     return [authors && `作者：${authors}`, `${FORMAT_LABELS[info.format]} · ${modes}`].filter(Boolean).join(" · ");
 }
 

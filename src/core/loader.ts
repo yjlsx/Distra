@@ -17,7 +17,7 @@ export interface LoaderPayload {
     bundle: { source: "embedded" | "ota" | "custom-url"; version: string; pending?: boolean };
 }
 
-/** Documents/Distra/loader.json, read natively at launch (tweak/Sources/DSTLoader.m). */
+/** Documents/Distra/loader.zh-Hans.json, read natively at launch (tweak/Sources/DSTLoader.m). */
 export interface LoaderConfig {
     customLoadUrl: { enabled: boolean; url: string };
     /** Signed OTA JS bundle updates (tweak/Sources/DSTOta.m). */

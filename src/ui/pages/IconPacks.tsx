@@ -25,7 +25,7 @@ async function select(id: string | null) {
 
 /** "Unknown method fs.download": the installed tweak predates in-app downloads. */
 const describeError = (error: unknown) => /Unknown method/.test(errorToString(error))
-    ? "请更新 Distra tweak（0.1.1 或更高版本）以下载图标包"
+    ? "请更新 Distra 加载器（0.1.1 或更高版本）以下载图标包"
     : errorToString(error);
 
 // Kept outside the page so a download carries on (and is shown) if you leave and come back.
@@ -103,9 +103,9 @@ export default function IconPacks() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Icon pack">
+                <TableRowGroup title="图标包">
                     <TableRow
-                        label="Discord default"
+                        label="Discord 默认"
                         icon={<Icon name="ImageIcon" />}
                         trailing={settings.iconPack === null ? <Check /> : undefined}
                         onPress={() => select(null)}

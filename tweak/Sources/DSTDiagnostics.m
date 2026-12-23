@@ -140,13 +140,13 @@ static const NSUInteger kMaxBufferedLines = 2000;
     NSString *text;
     BOOL problem = YES;
     if (!self.hookName) {
-        text = @"Distra loaded, but Discord's JS bundle was never intercepted.";
+        text = @"Distra 已加载，未检测到 Discord 的 JS 脚本包。";
     } else if (!self.jsStatus) {
-        text = @"Distra was injected, but its JS hasn't started.";
+        text = @"Distra 已注入，JS 脚本尚未启动。";
     } else if ([self.jsStatus[@"failedSteps"] count] > 0) {
-        text = [NSString stringWithFormat:@"Distra started with %lu error(s).", (unsigned long)[self.jsStatus[@"failedSteps"] count]];
+        text = [NSString stringWithFormat:@"Distra 启动时出现 %lu 个错误。", (unsigned long)[self.jsStatus[@"failedSteps"] count]];
     } else {
-        text = [NSString stringWithFormat:@"Distra %@ is running.", self.jsStatus[@"version"] ?: DSTLoaderVersion];
+        text = [NSString stringWithFormat:@"Distra %@ 中文版正在运行。", self.jsStatus[@"version"] ?: DSTLoaderVersion];
         problem = NO;
     }
     // Problems always show; the "running" banner is opt-in.
@@ -154,7 +154,7 @@ static const NSUInteger kMaxBufferedLines = 2000;
         self.bannerShown = YES;
         return;
     }
-    text = [text stringByAppendingString:@"\nTap here, or hold three fingers anywhere, for logs."];
+    text = [text stringByAppendingString:@"\n轻点此处或用三指长按屏幕查看日志。"];
 
     UILabel *label = [UILabel new];
     label.text = text;
@@ -222,10 +222,10 @@ static const NSUInteger kMaxBufferedLines = 2000;
     if (!top) return;
 
     UIViewController *viewer = [UIViewController new];
-    viewer.title = @"Distra Logs";
+    viewer.title = @"Distra 日志";
     viewer.view.backgroundColor = UIColor.systemBackgroundColor;
 
-    UISegmentedControl *picker = [[UISegmentedControl alloc] initWithItems:@[@"This launch", @"Previous launch"]];
+    UISegmentedControl *picker = [[UISegmentedControl alloc] initWithItems:@[@"本次启动", @"上次启动"]];
     picker.selectedSegmentIndex = 0;
     viewer.navigationItem.titleView = picker;
 
@@ -245,7 +245,7 @@ static const NSUInteger kMaxBufferedLines = 2000;
     void (^reload)(NSInteger) = ^(NSInteger index) {
         NSString *body = index == 0
             ? [NSString stringWithFormat:@"%@\n\n%@", [self summary], [self logText]]
-            : ([NSString stringWithContentsOfURL:self.previousLogURL encoding:NSUTF8StringEncoding error:nil] ?: @"No previous log.");
+            : ([NSString stringWithContentsOfURL:self.previousLogURL encoding:NSUTF8StringEncoding error:nil] ?: @"暂无上次启动的日志。");
         weakText.text = body;
     };
     reload(0);
@@ -253,14 +253,14 @@ static const NSUInteger kMaxBufferedLines = 2000;
 
     UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:viewer];
     __weak UINavigationController *weakNavigation = navigation;
-    viewer.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithPrimaryAction:[UIAction actionWithTitle:@"Close" image:nil identifier:nil handler:^(UIAction *action) {
+    viewer.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithPrimaryAction:[UIAction actionWithTitle:@"关闭" image:nil identifier:nil handler:^(UIAction *action) {
         self.viewerOpen = NO;
         [weakNavigation dismissViewControllerAnimated:YES completion:nil];
     }]];
-    UIAction *copy = [UIAction actionWithTitle:@"Copy" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *action) {
+    UIAction *copy = [UIAction actionWithTitle:@"复制" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *action) {
         UIPasteboard.generalPasteboard.string = weakText.text;
     }];
-    UIAction *share = [UIAction actionWithTitle:@"Share" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(UIAction *action) {
+    UIAction *share = [UIAction actionWithTitle:@"分享" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil handler:^(UIAction *action) {
         UIActivityViewController *activity = [[UIActivityViewController alloc] initWithActivityItems:@[weakText.text ?: @""] applicationActivities:nil];
         activity.popoverPresentationController.barButtonItem = viewer.navigationItem.rightBarButtonItems.firstObject;
         [weakNavigation presentViewController:activity animated:YES completion:nil];

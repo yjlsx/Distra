@@ -23,7 +23,7 @@ async function reloadWithConfirm(reason: string) {
 
 function installTypeLabel(): string {
     if (loader.installType === "livecontainer") return "LiveContainer";
-    if (loader.installType === "jailbreak" || loader.jailbroken) return "越狱 tweak";
+    if (loader.installType === "jailbreak" || loader.jailbroken) return "越狱插件";
     return "注入式 IPA";
 }
 
@@ -39,7 +39,7 @@ export default function General() {
     }, []);
 
     const otaStatus = getCachedOtaStatus();
-    const otaEnabled = loaderConfig.ota?.enabled ?? true;
+    const otaEnabled = loaderConfig.ota?.enabled ?? false;
     const channel = otaChannel();
 
     const safeModeReason = loader.safeMode.reason === "crash-loop"
@@ -48,7 +48,7 @@ export default function General() {
 
     const bundleTag = loader.bundle.source === "ota"
         ? `${DISTRA_VERSION} (${DISTRA_COMMIT}, OTA)`
-        : `${DISTRA_VERSION} (${DISTRA_COMMIT})`;
+        : `${DISTRA_VERSION} 中文版 (${DISTRA_COMMIT})`;
 
     async function handleCheckUpdates() {
         if (checking) return;
@@ -109,8 +109,8 @@ export default function General() {
                 {otaStatus && (
                     <TableRowGroup title="更新">
                         <TableSwitchRow
-                            label="自动更新 JavaScript"
-                            subLabel="无需重新安装 IPA 即可获取签名的 JavaScript 修复包。如果更新导致启动崩溃，系统会自动回滚。"
+                            label="使用上游 OTA 更新"
+                            subLabel="开启后会加载已缓存的更新并自动获取官方脚本，界面可能切回英文。中文版请从 GitHub 下载新版。"
                             icon={<Icon name="DownloadIcon" />}
                             value={otaEnabled}
                             onValueChange={(enabled: boolean) => void (loaderConfig.ota = { channel, ...loaderConfig.ota, enabled })}
@@ -127,11 +127,12 @@ export default function General() {
                         />
                         <TableRow
                             label={checking ? "正在检查更新……" : "检查更新"}
-                            subLabel={`内置版本：${otaStatus.embeddedVersion}${otaStatus.active ? ` | 当前 OTA：${otaStatus.active.version}` : ""}`}
+                            subLabel={`内置版本：${otaStatus.embeddedVersion}${otaStatus.active ? ` | 已缓存 OTA：${otaStatus.active.version}` : ""}`}
+                            disabled={!otaEnabled}
                             icon={<Icon name="RetryIcon" />}
                             onPress={handleCheckUpdates}
                         />
-                        {otaStatus.pending && !(loader.bundle.source === "ota" && loader.bundle.pending && loader.bundle.version === otaStatus.pending.version) && (
+                        {otaEnabled && otaStatus.pending && !(loader.bundle.source === "ota" && loader.bundle.pending && loader.bundle.version === otaStatus.pending.version) && (
                             <TableRow
                                 label={`重新加载以应用 ${otaStatus.pending.version}`}
                                 subLabel="签名更新已准备就绪。"
@@ -168,7 +169,7 @@ export default function General() {
                 <TableRowGroup title="选项">
                     <TableSwitchRow
                         label="安全模式"
-                        subLabel="不加载插件和图标包启动。重新加载后生效。"
+                        subLabel="启动时跳过插件和图标包。重新加载后生效。"
                         icon={<Icon name="ShieldIcon" />}
                         value={loaderConfig.safeMode}
                         onValueChange={(value: boolean) => {

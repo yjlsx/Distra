@@ -13,13 +13,13 @@ static const NSTimeInterval kCustomBundleTimeout = 3.0;
 #pragma mark - Loader config
 
 static NSURL *DSTLoaderConfigURL(void) {
-    return [DSTRootURL() URLByAppendingPathComponent:@"loader.json"];
+    return [DSTRootURL() URLByAppendingPathComponent:@"loader.zh-Hans.json"];
 }
 
 static NSDictionary *DSTDefaultLoaderConfig(void) {
     return @{
         @"customLoadUrl": @{ @"enabled": @NO, @"url": @"http://localhost:4040/distra.js" },
-        @"ota": @{ @"enabled": @YES, @"channel": @"stable" },
+        @"ota": @{ @"enabled": @NO, @"channel": @"stable" },
         @"safeMode": @NO,
         @"showSuccessBanner": @NO,
     };
@@ -27,7 +27,15 @@ static NSDictionary *DSTDefaultLoaderConfig(void) {
 
 NSDictionary *DSTLoaderConfig(void) {
     NSMutableDictionary *config = [DSTDefaultLoaderConfig() mutableCopy];
-    [config addEntriesFromDictionary:DSTReadJSONObject(DSTLoaderConfigURL()) ?: @{}];
+    NSDictionary *saved = DSTReadJSONObject(DSTLoaderConfigURL());
+    if (!saved) {
+        // Keep existing preferences, but require a fresh opt-in to non-localized bundles.
+        NSURL *original = [DSTRootURL() URLByAppendingPathComponent:@"loader.json"];
+        NSMutableDictionary *imported = [DSTReadJSONObject(original) mutableCopy];
+        [imported removeObjectsForKeys:@[@"customLoadUrl", @"ota"]];
+        saved = imported;
+    }
+    [config addEntriesFromDictionary:saved ?: @{}];
     if (![config[@"customLoadUrl"] isKindOfClass:NSDictionary.class]) config[@"customLoadUrl"] = DSTDefaultLoaderConfig()[@"customLoadUrl"];
     if (![config[@"ota"] isKindOfClass:NSDictionary.class]) config[@"ota"] = DSTDefaultLoaderConfig()[@"ota"];
     return config;

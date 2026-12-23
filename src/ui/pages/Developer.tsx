@@ -18,6 +18,7 @@ import { showToast } from "@/ui/toasts";
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
 const LEVEL_COLORS: Record<string, string> = { error: "text-danger", warn: "text-warning", debug: "text-muted" };
+const debuggerStates = { off: "未启动（请重新加载 Discord）", connecting: "正在连接", connected: "已连接", error: "连接出错" };
 
 function Logs() {
     const [, rerender] = useReducer((n: number) => n + 1, 0);
@@ -47,6 +48,7 @@ function useRemoteDebuggerStatus() {
 export default function Developer() {
     useProxy(loaderConfig);
     const debuggerStatus = useRemoteDebuggerStatus();
+    const bundleSource = { embedded: "内置", ota: "OTA 更新", "custom-url": "自定义网址" }[loader.bundle.source];
     const navigation = NavigationNative.useNavigation();
 
     return (
@@ -55,7 +57,7 @@ export default function Developer() {
                 <TableRowGroup title="脚本包">
                     <TableSwitchRow
                         label="从自定义 URL 加载"
-                        subLabel={`当前运行 ${loader.bundle.source} 脚本包（${loader.bundle.version}）。无法访问 URL 时会回退到内置脚本包。`}
+                        subLabel={`当前脚本来源：${bundleSource}（${loader.bundle.version}）。开启后将优先加载指定网址的脚本。`}
                         icon={<Icon name="LinkIcon" />}
                         value={loaderConfig.customLoadUrl.enabled}
                         onValueChange={(enabled: boolean) => void (loaderConfig.customLoadUrl = { ...loaderConfig.customLoadUrl, enabled })}
@@ -84,7 +86,7 @@ export default function Developer() {
                     />
                     {loaderConfig.remoteDebugger?.enabled && (
                         <TableRow
-                            label={`状态：${debuggerStatus.state === "off" ? "未启动（请重新加载 Discord）" : debuggerStatus.state}`}
+                            label={`状态：${debuggerStates[debuggerStatus.state]}`}
                             subLabel={debuggerStatus.detail}
                             icon={<Icon name={debuggerStatus.state === "connected" ? "CheckmarkLargeIcon" : "CircleInformationIcon"} />}
                         />
@@ -105,7 +107,7 @@ export default function Developer() {
                 <TableRowGroup title="调试">
                     <TableRow label="日志" icon={<Icon name="FileIcon" />} arrow onPress={() => openPage("日志", Logs, navigation)} />
                     <TableRow
-                        label="Tweak 日志"
+                        label="加载器日志"
                         subLabel="本次和上次启动的原生及 JavaScript 日志。也可以用三指长按打开。"
                         icon={<Icon name="FileIcon" />}
                         onPress={() => callNative("diag.showLogs").catch(e => Alert.alert("不可用", String(e)))}
@@ -119,7 +121,7 @@ export default function Developer() {
                     />
                     <TableRow
                         label="复制加载器信息"
-                        subLabel="原生 tweak 传递给本次启动的数据。"
+                        subLabel="本次启动时原生加载器传入的数据。"
                         icon={<Icon name="CopyIcon" />}
                         onPress={() => {
                             clipboard.setString(JSON.stringify(loader, null, 2));
@@ -138,8 +140,8 @@ export default function Developer() {
                     <TableRow
                         label="测试错误边界"
                         icon={<Icon name="BugIcon" />}
-                        onPress={() => openPage("Crash test", () => {
-                            throw new Error("This is a test error from the Developer page");
+                        onPress={() => openPage("崩溃测试", () => {
+                            throw new Error("这是开发者页面触发的测试错误");
                         }, navigation)}
                     />
                     <TableRow

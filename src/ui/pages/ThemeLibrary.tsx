@@ -36,7 +36,7 @@ function apply(entry: LibraryTheme, name: string) {
 }
 
 function details(entry: LibraryTheme, info: ReturnType<typeof describeTheme>) {
-    Alert.alert(info.name, [info.description, `${describe(info)}\nLicence: ${entry.license}`].filter(Boolean).join("\n\n"), [
+    Alert.alert(info.name, [info.description, `${describe(info)}\n许可证：${entry.license}`].filter(Boolean).join("\n\n"), [
         { text: "应用", onPress: () => apply(entry, info.name) },
         { text: "打开源代码", onPress: () => Linking.openURL(entry.source) },
         { text: "关闭", style: "cancel" },

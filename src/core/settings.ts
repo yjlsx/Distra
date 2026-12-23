@@ -20,7 +20,7 @@ const defaults: DistraSettings = {
 export let settings: DistraSettings = { ...defaults };
 
 /**
- * The tweak's own configuration (Documents/Distra/loader.json). Read by native
+ * The tweak's own configuration (Documents/Distra/loader.zh-Hans.json). Read by native
  * code at launch, so changes apply on the next reload.
  */
 export let loaderConfig: LoaderConfig = loader.config;

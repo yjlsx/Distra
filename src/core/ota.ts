@@ -80,31 +80,31 @@ export async function refreshOtaStatus(): Promise<OtaStatus | null> {
 }
 
 export async function checkForOtaUpdate({ manual = false }: { manual?: boolean } = {}): Promise<OtaCheckResult> {
-    if (isForeignLoader) return { state: "unavailable", reason: "Not running inside Distra tweak" };
+    if (isForeignLoader) return { state: "unavailable", reason: "未通过 Distra 加载器启动" };
     const status = await refreshOtaStatus();
-    if (!status) return { state: "unavailable", reason: "Installed tweak does not support OTA updates" };
-    if (!status.hasPublicKey) return { state: "unavailable", reason: "No OTA public key embedded" };
+    if (!status) return { state: "unavailable", reason: "当前加载器不支持 OTA 更新" };
+    if (!status.hasPublicKey) return { state: "unavailable", reason: "未内置 OTA 公钥" };
 
     const url = otaManifestUrl();
     let text: string;
     try {
         const response = await fetch(url, { cache: "no-store" } as RequestInit);
-        if (response.status === 404) return { state: "unavailable", reason: `No OTA manifest published for ${otaChannel()}` };
-        if (!response.ok) return { state: "error", message: `Update check failed (HTTP ${response.status})` };
+        if (response.status === 404) return { state: "unavailable", reason: `${otaChannel() === "beta" ? "测试版" : "稳定版"}暂无 OTA 更新清单` };
+        if (!response.ok) return { state: "error", message: `检查更新失败（HTTP ${response.status}）` };
         text = await response.text();
     } catch (e) {
-        return { state: "error", message: `Could not reach update server: ${e instanceof Error ? e.message : String(e)}` };
+        return { state: "error", message: `无法连接更新服务器：${e instanceof Error ? e.message : String(e)}` };
     }
 
     let manifest: any;
     try {
         manifest = JSON.parse(text);
     } catch {
-        return { state: "error", message: "Update manifest is not valid JSON" };
+        return { state: "error", message: "更新清单的 JSON 格式无效" };
     }
 
     const version = typeof manifest?.version === "string" ? manifest.version : "";
-    if (!version) return { state: "error", message: "Update manifest is missing version" };
+    if (!version) return { state: "error", message: "更新清单缺少版本号" };
 
     const running = loader.bundle.source === "ota" ? loader.bundle.version : status.embeddedVersion;
     if (version === running || version === status.pending?.version) {
@@ -139,14 +139,14 @@ export async function initOtaCheck() {
     if (!status) return;
 
     if (status.lastRollback && Date.now() - status.lastRollback.at < 120_000 && loader.bundle.source !== "custom-url") {
-        showToast(`Rolled back update ${status.lastRollback.version}`, findAssetId("WarningIcon"));
+        showToast(`已回滚更新 ${status.lastRollback.version}`, findAssetId("WarningIcon"));
     }
 
     if (loader.bundle.source === "custom-url") return;
-    if (loaderConfig.ota?.enabled === false) return;
+    if (!loaderConfig.ota?.enabled) return;
 
     const result = await checkForOtaUpdate({ manual: false });
     if (result.state === "staged") {
-        showToast(`Distra ${result.version} ready; reload to apply`, findAssetId("DownloadIcon"));
+        showToast(`Distra ${result.version} 已就绪，重新加载后生效`, findAssetId("DownloadIcon"));
     }
 }

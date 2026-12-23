@@ -54,7 +54,7 @@ function report(error: unknown) {
         require("@/lib/logger").logger.error("[entry] Startup failed", error);
     } catch { }
     try {
-        (globalThis as any).alert?.(`Distra failed to initialize. Discord will start without it.\n\n${message}`);
+        (globalThis as any).alert?.(`Distra 初始化失败。Discord 将跳过 Distra 继续启动。\n\n${message}`);
     } catch { }
 }
 

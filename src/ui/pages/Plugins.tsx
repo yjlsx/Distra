@@ -13,6 +13,7 @@ import type { PluginFlavor, PluginRecord } from "@/plugins/types";
 import { confirm, prompt } from "@/ui/alerts";
 import { Stack, TableRow, TableRowGroup, TableRowTrailingText, TableSwitchRow, Text } from "@/ui/components";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
+import { coreDescriptions } from "@/ui/i18n/zh-Hans";
 import { openPage } from "@/ui/settings";
 import { showToast } from "@/ui/toasts";
 
@@ -20,6 +21,9 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 
 export const authorsOf = (record: PluginRecord) =>
     record.manifest.authors?.map(author => typeof author === "string" ? author : author.name).join(", ");
+
+export const descriptionOf = (record: PluginRecord) =>
+    record.builtin?.core ? coreDescriptions[record.id] ?? record.manifest.description : record.manifest.description;
 
 function chooseFlavor(): Promise<PluginFlavor | "auto" | null> {
     return new Promise(resolve => {
@@ -55,6 +59,7 @@ export function PluginDetails({ id }: { id: string }) {
     const record = getRecord(id);
     if (!record) return null;
     const builtin = record.builtin;
+    const description = descriptionOf(record);
 
     const Settings = getInstance(id)?.SettingsComponent;
     const run = async (action: () => Promise<unknown>, success?: string) => {
@@ -74,8 +79,8 @@ export function PluginDetails({ id }: { id: string }) {
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <Stack spacing={4}>
                     <Text variant="heading-lg/bold">{record.manifest.name}</Text>
-                    {record.manifest.description ? <Text variant="text-md/medium" color="text-muted">{record.manifest.description}</Text> : null}
-                    {authorsOf(record) ? <Text variant="text-sm/medium" color="text-muted">by {authorsOf(record)}</Text> : null}
+                    {description ? <Text variant="text-md/medium" color="text-muted">{description}</Text> : null}
+                    {authorsOf(record) ? <Text variant="text-sm/medium" color="text-muted">作者：{authorsOf(record)}</Text> : null}
                 </Stack>
 
                 {builtin?.warning ? (
@@ -101,7 +106,7 @@ export function PluginDetails({ id }: { id: string }) {
 
                 <TableRowGroup title="插件">
                     <TableSwitchRow
-                        label="已启用"
+                        label="启用插件"
                         subLabel={isSafeMode() ? "安全模式已启用，退出安全模式后应用更改。" : undefined}
                         icon={<Icon name="PuzzlePieceIcon" />}
                         value={record.enabled}
@@ -145,7 +150,7 @@ export function PluginDetails({ id }: { id: string }) {
                             <TableRow label="许可证" icon={<Icon name="FileIcon" />} trailing={<TableRowTrailingText text={builtin.source.license} />} />
                             <TableRow
                                 label="源代码"
-                                subLabel={`${builtin.source.repository.replace("https://github.com/", "")} @ ${builtin.source.commit.slice(0, 7)}${builtin.source.build === "upstream-prebuilt" ? " (author's build)" : ""}`}
+                                subLabel={`${builtin.source.repository.replace("https://github.com/", "")} @ ${builtin.source.commit.slice(0, 7)}${builtin.source.build === "upstream-prebuilt" ? "（作者编译）" : ""}`}
                                 icon={<Icon name="LinkIcon" />}
                                 arrow
                                 onPress={() => url.openURL(`${builtin.source.repository}/tree/${builtin.source.commit}/${builtin.source.path === "." ? "" : builtin.source.path}`)}
@@ -153,7 +158,7 @@ export function PluginDetails({ id }: { id: string }) {
                         </>
                     ) : (
                         <TableRow
-                                label="复制安装 URL"
+                            label="复制安装 URL"
                             subLabel={record.id}
                             icon={<Icon name="LinkIcon" />}
                             onPress={() => {

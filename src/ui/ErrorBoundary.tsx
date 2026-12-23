@@ -26,12 +26,12 @@ export class ErrorBoundary extends Component<Props, State> {
         return (
             <ScrollView contentContainerStyle={{ padding: 16 }}>
                 <Stack spacing={12}>
-                    <Text variant="heading-lg/bold">Something went wrong</Text>
+                    <Text variant="heading-lg/bold">页面出错了</Text>
                     <Text variant="text-sm/medium" color="text-muted">
-                        This page crashed. The error below was also written to the log.
+                        页面已停止运行，以下错误已写入日志。
                     </Text>
                     <Text variant="code" style={{ fontFamily: "Menlo" }}>{errorToString(this.state.error)}</Text>
-                    <Button text="Retry" onPress={() => this.setState({ error: null })} />
+                    <Button text="重试" onPress={() => this.setState({ error: null })} />
                 </Stack>
             </ScrollView>
         );

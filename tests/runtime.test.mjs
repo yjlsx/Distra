@@ -41,6 +41,13 @@ test("injects the Distra section into settings", async () => {
     assert.ok(config.DISTRA && config.DISTRA_PLUGINS, "Distra rows are added");
     assert.ok(config.DISTRA_CUSTOM_PAGE && config.VendettaCustomPage, "page routes are added");
     assert.equal(config.DISTRA.useTitle(), "Distra");
+    assert.equal(config.DISTRA_PLUGINS.useTitle(), "插件");
+    assert.equal(config.DISTRA_PLUGIN_LIBRARY.useTitle(), "插件库");
+    assert.equal(config.DISTRA_THEMES.useTitle(), "主题");
+    assert.equal(config.DISTRA_THEME_LIBRARY.useTitle(), "主题库");
+    assert.equal(config.DISTRA_ICON_PACKS.useTitle(), "图标包");
+    assert.equal(config.DISTRA_APP_ICON.useTitle(), "应用图标");
+    assert.equal(config.DISTRA_DEVELOPER.useTitle(), "开发者");
 
     const sections = [{ label: "User Settings", settings: ["ACCOUNT"] }, { label: "App Settings", settings: ["APPEARANCE"] }];
     metro.findByProps("createList").createList({ sections });

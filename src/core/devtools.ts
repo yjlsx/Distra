@@ -279,7 +279,7 @@ export function startRemoteDebugger() {
 
     // React Native's URL polyfill can't read query parameters; parse by hand.
     const match = /^(https?:\/\/[^/?#]+)[^?#]*(?:\?([^#]*))?/.exec(config()!.url.trim());
-    if (!match) return setStatus("error", `not a valid URL: ${config()!.url}`);
+    if (!match) return setStatus("error", `无效的网址：${config()!.url}`);
     const base = match[1];
     const token = decodeURIComponent(/(?:^|&)token=([^&]*)/.exec(match[2] ?? "")?.[1] ?? "");
     const session = Math.random().toString(36).slice(2, 10);

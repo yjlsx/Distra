@@ -108,7 +108,7 @@ export async function start() {
     void step("ota check", ota.initOtaCheck);
 
     if (isSafeMode()) {
-        setTimeout(() => showToast("Distra is in safe mode"), 2000);
+        setTimeout(() => showToast("Distra 已进入安全模式"), 2000);
     }
 
     // Tell the tweak this launch survived, resetting its crash-loop counter.
