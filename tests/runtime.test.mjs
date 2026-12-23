@@ -250,6 +250,20 @@ test("enables a built-in plugin and starts it again on the next launch", async (
     assert.equal(relaunched.context.helloBuiltinStopped, true);
 });
 
+test("translates third-party plugin settings without changing values", async () => {
+    const ctx = boot();
+    await until(() => ready(ctx) && ctx.context.distra.plugins.builtins["vendetta:test/hello"]);
+    await ctx.context.distra.plugins.enablePlugin("vendetta:test/hello");
+
+    const Settings = ctx.context.distra.plugins.getInstance("vendetta:test/hello").SettingsComponent;
+    const rendered = Settings();
+    assert.equal(rendered.props.label, "常规");
+    assert.equal(rendered.props.subLabel, "启用性能模式");
+    assert.equal(rendered.props.title, "设置");
+    assert.equal(rendered.props.value, "Keep this value");
+    assert.equal(rendered.props.children[0].props.children[0], "更多选项");
+});
+
 test("a real built-in plugin that can't find Discord modules fails cleanly", async () => {
     const ctx = boot();
     await until(() => ready(ctx) && Object.keys(ctx.context.distra.plugins.builtins).length > 1);

@@ -72,7 +72,7 @@ function loadBuiltins() {
         warning: null,
         upstreamInstallUrl: null,
         source: { repository: "https://github.com/test/test", commit: "0000000", license: "CC0-1.0", path: ".", build: "source" },
-        code: "({ onLoad() { globalThis.helloBuiltin = (globalThis.helloBuiltin ?? 0) + 1; }, onUnload() { globalThis.helloBuiltinStopped = true; } })",
+        code: "({ onLoad() { globalThis.helloBuiltin = (globalThis.helloBuiltin ?? 0) + 1; }, onUnload() { globalThis.helloBuiltinStopped = true; }, settings: () => React.createElement('View', { label: 'General', subLabel: 'Enable Performance mode', title: 'Settings', value: 'Keep this value' }, React.createElement('Text', null, 'More Options')) })",
     }];
 }
 
@@ -219,6 +219,8 @@ function defineDiscordModules(global, events) {
         class Component { constructor(props) { this.props = props; } setState() { } }
         module.exports = {
             createElement: (type, props, ...children) => ({ type, props: { ...props, children } }),
+            cloneElement: (element, props, ...children) => ({ type: element.type, props: { ...element.props, ...props, ...(children.length ? { children } : {}) } }),
+            isValidElement: value => value != null && typeof value === "object" && "type" in value && value.props != null,
             useState: v => [v, () => { }],
             useEffect: () => { },
             useReducer: (_, v) => [v, () => { }],

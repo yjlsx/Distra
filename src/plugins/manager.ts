@@ -9,6 +9,7 @@ import { readFile, removeFile, writeFile } from "@/core/fs";
 import { createFileStorage, createProxy, type StorageEvent, subscribe } from "@/core/storage";
 import { Logger } from "@/lib/logger";
 import { errorToString } from "@/lib/utils";
+import { wrapChineseSettings } from "@/ui/i18n/pluginSettings";
 
 import { corePlugins, getCorePlugin } from "./core";
 import { aliucordFlavor, enmityFlavor } from "./flavors/enmity";
@@ -125,6 +126,7 @@ export async function startPlugin(id: string) {
             const code = record.builtin ? await builtinCode(id) : await readFile(codePath(id));
             instance = await flavors[record.flavor].start(record, code);
         }
+        if (instance.SettingsComponent) instance.SettingsComponent = wrapChineseSettings(instance.SettingsComponent);
         running.set(id, instance);
         delete record.error;
         logger.debug(`Started ${record.manifest.name} in ${Date.now() - started}ms`);
