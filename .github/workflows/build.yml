@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, v2]
+    branches: [main, v2, feature/zh-Hans]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -23,7 +23,7 @@ on:
 jobs:
   tweak:
     name: JS bundle and tweak
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +56,13 @@ jobs:
           make -C tweak package FINALPACKAGE=1
           # The dylib for LiveContainer / IPA injection (needs no Substrate).
           cp tweak/.theos/obj/Distra.dylib dist/Distra.dylib
+          python3 - <<'PY'
+          from pathlib import Path
+          bundle = Path('dist/distra.js').read_bytes()
+          dylib = Path('dist/Distra.dylib').read_bytes()
+          assert bundle and bundle in dylib, 'Tested JavaScript missing from Distra.dylib'
+          assert b'loader.zh-Hans.json' in dylib, 'Missing Chinese loader configuration'
+          PY
 
       - name: Build rootless package
         run: make -C tweak clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
