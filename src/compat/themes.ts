@@ -50,7 +50,7 @@ function selectAny(theme: unknown) {
     const value = theme as { id?: string; data?: unknown };
     const installed = value.id ? idOf(value.id) : undefined;
     if (installed && !value.data) return select(installed);
-    if (!value.data) throw new Error("selectTheme needs a theme id or { id, data }");
+    if (!value.data) throw new Error("selectTheme 需要主题 ID 或 { id, data }");
     applyPluginTheme(value.id ?? "plugin", value.data);
 }
 

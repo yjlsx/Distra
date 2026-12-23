@@ -17,9 +17,9 @@ import { displayName } from "./zonesStore";
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
 const HOUR_CYCLES: Array<{ value: TimezoneSettings["hourCycle"]; label: string }> = [
-    { value: "auto", label: "Automatic" },
-    { value: "12", label: "12-hour" },
-    { value: "24", label: "24-hour" },
+    { value: "auto", label: "自动" },
+    { value: "12", label: "12 小时制" },
+    { value: "24", label: "24 小时制" },
 ];
 
 type Toggle = "showInProfile" | "showInMessages" | "showOwn" | "showZoneName" | "useDatabase" | "preferDatabase";
@@ -27,18 +27,18 @@ type Toggle = "showInProfile" | "showInMessages" | "showOwn" | "showZoneName" | 
 const when = (time?: number) => time ? new Date(time).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "never";
 
 async function addById() {
-    const id = await prompt({ title: "Add someone", message: "Their user ID (Developer Mode on: profile, ..., Copy User ID)", confirmText: "Next" });
+    const id = await prompt({ title: "添加用户", message: "输入用户 ID（启用开发者模式后，在个人资料的“…”菜单中选择“复制用户 ID”）", confirmText: "下一步" });
     const trimmed = id?.trim();
     if (!trimmed) return;
-    if (!/^\d{15,21}$/.test(trimmed)) return showToast("That isn't a user ID");
+    if (!/^\d{15,21}$/.test(trimmed)) return showToast("用户 ID 无效");
     openZonePicker(trimmed);
 }
 
 async function editDatabaseUrl() {
-    const value = await prompt({ title: "Database server", message: `Default: ${DEFAULT_DATABASE}`, defaultValue: settings.databaseUrl, confirmText: "Save" });
+    const value = await prompt({ title: "数据库服务器", message: `默认：${DEFAULT_DATABASE}`, defaultValue: settings.databaseUrl, confirmText: "保存" });
     if (value === null) return;
     const trimmed = value.trim() || DEFAULT_DATABASE;
-    if (!/^https?:\/\//.test(trimmed)) return showToast("That isn't a URL");
+    if (!/^https?:\/\//.test(trimmed)) return showToast("URL 无效");
     settings.databaseUrl = trimmed;
     void refreshDatabase();
 }
@@ -65,20 +65,20 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Show">
-                    <Switch label="In profiles" subLabel="A local time line under the name" field="showInProfile" icon="UserIcon" />
-                    <Switch label="Next to message timestamps" subLabel="Their time when the message was sent" field="showInMessages" icon="ChatIcon" />
-                    <Switch label="Your own time" field="showOwn" icon="UserCircleIcon" />
-                    <Switch label="Time zone name" subLabel="EDT, GMT+1, ..." field="showZoneName" icon="GlobeEarthIcon" />
+                <TableRowGroup title="显示">
+                    <Switch label="个人资料" subLabel="在名字下方显示当地时间" field="showInProfile" icon="UserIcon" />
+                    <Switch label="消息时间戳旁" subLabel="发送消息时对方的当地时间" field="showInMessages" icon="ChatIcon" />
+                    <Switch label="自己的时间" field="showOwn" icon="UserCircleIcon" />
+                    <Switch label="时区名称" subLabel="EDT, GMT+1, ..." field="showZoneName" icon="GlobeEarthIcon" />
                     <TableRow
-                        label="Clock"
+                        label="时间格式"
                         icon={<Icon name="ClockIcon" />}
                         trailing={<TableRowTrailingText text={cycle.label} />}
                         onPress={() => void (settings.hourCycle = HOUR_CYCLES[(HOUR_CYCLES.indexOf(cycle) + 1) % HOUR_CYCLES.length].value)}
                     />
                 </TableRowGroup>
 
-                <TableRowGroup title={`People (${people.length})`}>
+                <TableRowGroup title={`用户（${people.length}）`}>
                     {people.map(person => (
                         <TableRow
                             key={person.userId}
@@ -89,27 +89,27 @@ export default function SettingsPage() {
                             onPress={() => openZonePicker(person.userId)}
                         />
                     ))}
-                    <TableRow label="Add by user ID" icon={<Icon name="PlusSmallIcon" />} onPress={addById} />
+                    <TableRow label="通过用户 ID 添加" icon={<Icon name="PlusSmallIcon" />} onPress={addById} />
                 </TableRowGroup>
 
-                <TableRowGroup title="Timezone database">
-                    <Switch label="Use the timezone database" subLabel="Time zones people saved from Equicord / Vencord's Timezones plugin" field="useDatabase" icon="GlobeEarthIcon" />
+                <TableRowGroup title="时区数据库">
+                    <Switch label="使用时区数据库" subLabel="获取用户通过 Equicord 或 Vencord 的 Timezones 插件保存的时区" field="useDatabase" icon="GlobeEarthIcon" />
                     {settings.useDatabase ? (
                         <>
-                            <Switch label="Prefer the database" subLabel="Over time zones you set yourself" field="preferDatabase" icon="ArrowsUpDownIcon" />
+                            <Switch label="优先使用数据库" subLabel="数据库时区优先于手动设置" field="preferDatabase" icon="ArrowsUpDownIcon" />
                             <TableRow
-                                label={database.loading ? "Refreshing…" : "Refresh"}
-                                subLabel={`${database.count.toLocaleString()} people · updated ${when(database.fetchedAt)}`}
+                                label={database.loading ? "正在刷新……" : "刷新"}
+                                subLabel={`${database.count.toLocaleString()} 位用户 · 更新于 ${when(database.fetchedAt)}`}
                                 icon={<Icon name="RetryIcon" />}
                                 disabled={database.loading}
                                 onPress={async () => {
-                                    if (!await refreshDatabase()) showToast("Couldn't reach the timezone database");
+                                    if (!await refreshDatabase()) showToast("无法连接时区数据库");
                                 }}
                             />
-                            <TableRow label="Server" subLabel={settings.databaseUrl} icon={<Icon name="LinkIcon" />} onPress={editDatabaseUrl} />
+                            <TableRow label="服务器" subLabel={settings.databaseUrl} icon={<Icon name="LinkIcon" />} onPress={editDatabaseUrl} />
                             <TableRow
-                                label="Save your time zone there"
-                                subLabel="Opens the site (sign in with Discord)"
+                                label="在网站上保存你的时区"
+                                subLabel="打开网站并使用 Discord 登录"
                                 icon={<Icon name="LinkExternalSmallIcon" />}
                                 arrow
                                 onPress={() => url.openURL(databaseSite())}
@@ -119,8 +119,7 @@ export default function SettingsPage() {
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Your time zone: {device} ({timeIn(device)}). Set someone's from the "..." menu in their profile, or tap the
-                    time in their profile to change it. Message timestamps update when the chat redraws them (reopen the chat).
+                    你的时区：{device}（{timeIn(device)}）。在对方个人资料的“…”菜单中设置时区，或轻点资料中的时间进行修改。重新打开聊天即可刷新消息时间戳。
                 </Text>
             </Stack>
         </ScrollView>

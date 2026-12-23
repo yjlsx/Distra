@@ -39,7 +39,7 @@ async function findLastMessage(channel: any, authorId: string): Promise<string |
     const url = channel.guild_id
         ? `/guilds/${channel.guild_id}/messages/search?${query({ ...common, channel_id: channel.id })}`
         : `/channels/${channel.id}/messages/search?${query(common)}`;
-    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Search timed out")), TIMEOUT));
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("搜索超时")), TIMEOUT));
     const response: any = await Promise.race([rest.get({ url }), timeout]);
     // 202: the channel isn't indexed yet.
     if (response?.status === 202) throw Object.assign(new Error("indexing"), { indexing: true });
@@ -50,12 +50,12 @@ async function findLastMessage(channel: any, authorId: string): Promise<string |
 async function jumpToLastMessage(channel: any, authorId: string) {
     try {
         const messageId = await findLastMessage(channel, authorId);
-        if (!messageId) return showToast(authorId === UserStore.getCurrentUser()?.id ? "You haven't sent anything here" : "No messages from them here", findAssetId("CircleInformationIcon"));
+        if (!messageId) return showToast(authorId === UserStore.getCurrentUser()?.id ? "你还没有在这里发过消息" : "对方还没有在这里发过消息", findAssetId("CircleInformationIcon"));
         findByProps("transitionToGuild", "transitionTo")?.transitionTo?.(`/channels/${channel.guild_id ?? "@me"}/${channel.id}/${messageId}`);
     } catch (e: any) {
-        if (e?.indexing) return showToast("Discord is still indexing this channel. Try again in a moment.", findAssetId("CircleInformationIcon"));
-        logger.error("Couldn't find the last message", e);
-        showToast("Couldn't search this channel", findAssetId("WarningIcon"));
+        if (e?.indexing) return showToast("Discord 正在为此频道建立索引，请稍后重试。", findAssetId("CircleInformationIcon"));
+        logger.error("未找到最后一条消息", e);
+        showToast("无法搜索此频道", findAssetId("WarningIcon"));
     }
 }
 
@@ -94,7 +94,7 @@ function patchChannelSheets() {
                 groups.push(
                     <ActionSheetRow.Group key="distra-last-active">
                         <ActionSheetRow
-                            label="Your Last Message"
+                            label="我的最后一条消息"
                             icon={<ActionSheetRow.Icon source={findAssetId("ChatArrowRightIcon")} />}
                             onPress={() => {
                                 hideSheet();
@@ -110,7 +110,7 @@ function patchChannelSheets() {
 
 function channelName(channel: any) {
     if (channel.guild_id) return `#${channel.name}`;
-    return channel.name || "this DM";
+    return channel.name || "当前私信";
 }
 
 export default definePlugin({
@@ -133,7 +133,7 @@ export default definePlugin({
             const channel = props?.channel ?? ChannelStore.getChannel?.(SelectedChannelStore.getChannelId?.());
             if (!userId || !channel?.id) return;
             return [{
-                label: `Last Message in ${channelName(channel)}`,
+                label: `在${channelName(channel)}中的最后一条消息`,
                 action: () => {
                     hideSheet();
                     void jumpToLastMessage(channel, userId);

@@ -29,41 +29,41 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Highlighting">
-                    <Switch label="Syntax highlighting" subLabel="Colour code by the language after the ``` (js, py, sh, json, ansi, ...)" field="highlight" icon="PaintPaletteIcon" />
+                <TableRowGroup title="高亮">
+                    <Switch label="语法高亮" subLabel="按三个反引号后的语言标识（如 js、py、sh、json、ansi）为代码着色" field="highlight" icon="PaintPaletteIcon" />
                     {!native && (
                         <Switch
-                            label="Code font"
-                            subLabel="Monospace highlighted code. Without the tweak's code block support, iOS draws every coloured word as its own inline code, so words get small gaps and backgrounds."
+                            label="代码字体"
+                            subLabel="使用等宽字体显示高亮代码。旧版加载器缺少代码块支持时，iOS 会为每个着色的词单独绘制行内代码，产生小间隙和背景。"
                             field="monospace"
                             icon="TextIcon"
                             disabled={!settings.highlight}
                         />
                     )}
                 </TableRowGroup>
-                <TableRadioGroup title="Colours" value={settings.palette} onChange={(value: PaletteId) => void (settings.palette = value)}>
-                    <TableRadioRow label="Discord" subLabel="Desktop Discord's code colours for your theme (dark, darker, midnight or light)" value="discord" />
-                    <TableRadioRow label="VS Code" subLabel="Dark+ / Light+, the ShikiCodeblocks look" value="vscode" />
-                    <TableRadioRow label="GitHub" subLabel="GitHub's syntax colours" value="github" />
-                    <TableRadioRow label="Theme" subLabel="Built from your theme's accent colours (follows custom themes)" value="theme" />
+                <TableRadioGroup title="配色" value={settings.palette} onChange={(value: PaletteId) => void (settings.palette = value)}>
+                    <TableRadioRow label="Discord" subLabel="使用当前主题对应的 Discord 桌面版代码配色（深色、更深、午夜或浅色）" value="discord" />
+                    <TableRadioRow label="VS Code" subLabel="采用 ShikiCodeblocks 风格的 Dark+ / Light+ 配色" value="vscode" />
+                    <TableRadioRow label="GitHub" subLabel="使用 GitHub 的语法高亮配色" value="github" />
+                    <TableRadioRow label="主题" subLabel="根据当前主题的强调色生成，支持自定义主题" value="theme" />
                 </TableRadioGroup>
-                <TableRowGroup title="Language label">
+                <TableRowGroup title="语言标签">
                     <Switch
-                        label="Language header"
-                        subLabel={native ? "The language as a strip at the top of the code box" : "A small label above code blocks that name a language"}
+                        label="语言标题栏"
+                        subLabel={native ? "在代码框顶部显示语言栏" : "在指定了语言的代码块上方显示小标签"}
                         field="header"
                         icon="TagIcon"
                     />
-                    <Switch label="Full language name" subLabel={'"JavaScript" instead of "js"'} field="fullName" icon="InfoIcon" disabled={!settings.header} />
+                    <Switch label="显示语言全名" subLabel={'例如将“js”显示为“JavaScript”'} field="fullName" icon="InfoIcon" disabled={!settings.header} />
                 </TableRowGroup>
-                <TableRowGroup title="Copying">
-                    {!native && <Switch label="Tap to copy" subLabel="Tap the label or highlighted code to copy the whole block" field="tapToCopy" icon="CopyIcon" />}
-                    <Switch label="Copy Code in message menu" subLabel="Hold a message with code to copy a block" field="copyMenu" icon="CopyIcon" />
+                <TableRowGroup title="复制">
+                    {!native && <Switch label="轻点复制" subLabel="轻点标签或高亮代码即可复制整个代码块" field="tapToCopy" icon="CopyIcon" />}
+                    <Switch label="在消息菜单中显示“复制代码”" subLabel="长按包含代码的消息即可复制代码块" field="copyMenu" icon="CopyIcon" />
                 </TableRowGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
                     {native
-                        ? "Code is coloured inside Discord's own code box. Long lines wrap (the chat can't scroll code sideways); very long blocks stay plain."
-                        : "This version of the tweak can't colour Discord's code box, so highlighted code is drawn as coloured message text instead; it wraps like text. Very long blocks keep Discord's own box."}
+                        ? "在 Discord 原生代码框内为代码着色。长行自动换行，超长代码块按原样显示。"
+                        : "当前加载器无法在原生代码框内着色，高亮代码会按彩色消息文本显示并自动换行。超长代码块仍使用原生代码框。"}
                 </Text>
             </Stack>
         </ScrollView>

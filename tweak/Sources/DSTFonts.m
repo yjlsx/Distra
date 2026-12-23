@@ -339,7 +339,7 @@ static NSArray<NSString *> *DSTFontsApplyTable(NSDictionary *table) {
     [requested enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
         if (![key isKindOfClass:NSString.class] || ![value isKindOfClass:NSString.class]) return;
         if (!DSTOriginalFont(value, 12)) {
-            [problems addObject:[NSString stringWithFormat:@"Font %@ isn't available", value]];
+            [problems addObject:[NSString stringWithFormat:@"字体 %@ 不可用", value]];
             return;
         }
         map[key] = value;
@@ -399,7 +399,7 @@ NSArray<NSDictionary *> *DSTFontsInspect(NSString *relativePath, NSError **error
     if (!url) return nil;
     NSArray *descriptors = CFBridgingRelease(CTFontManagerCreateFontDescriptorsFromURL((__bridge CFURLRef)url));
     if (!descriptors.count) {
-        if (error) *error = DSTError(@"Not a font file (expected .ttf or .otf)");
+        if (error) *error = DSTError(@"字体文件格式无效，请选择 .ttf 或 .otf 文件");
         return nil;
     }
     NSMutableArray *fonts = [NSMutableArray array];

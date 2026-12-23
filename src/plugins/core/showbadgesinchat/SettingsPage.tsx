@@ -9,22 +9,22 @@ import { type BadgeGroup, type Placement, settings, state } from "./settings";
 const GROUP_INFO: Record<BadgeGroup, { label: string; subLabel: string; icon: string }> = {
     global: {
         label: "Global Badges",
-        subLabel: "Badges from other mods (Vencord, Equicord, Bunny, ...). Needs the Global Badges plugin enabled.",
+        subLabel: "来自其他客户端模组的徽章（Vencord、Equicord、Bunny 等），需启用 Global Badges 插件。",
         icon: "https://cdn.discordapp.com/emojis/1026533070955872337.png",
     },
     fake: {
-        label: "Fake badges",
-        subLabel: "Self-assigned with Distra's Fake Badges plugin, shown once their profile was opened. Needs Fake Badges enabled.",
+        label: "模拟徽章",
+        subLabel: "用户通过 Distra 的“模拟徽章”自行添加的徽章。需启用该插件并打开过对方的个人资料。",
         icon: "https://cdn.discordapp.com/badge-icons/5e74e9b61934fc1f67c65515d1f7e60d.png",
     },
     discord: {
-        label: "Discord badges",
-        subLabel: "HypeSquad, Early Supporter, Bug Hunter, ... (all profile badges once their profile was opened)",
+        label: "Discord 徽章",
+        subLabel: "HypeSquad、早期支持者、漏洞猎人等。打开对方的个人资料后可显示全部徽章。",
         icon: "https://cdn.discordapp.com/badge-icons/bf01d1073931f921909045f3a39fd264.png",
     },
     nitro: {
         label: "Nitro",
-        subLabel: "Discord only shares this for people whose profile you opened",
+        subLabel: "仅在打开过对方的个人资料后可用",
         icon: "https://cdn.discordapp.com/badge-icons/2ba85e8026a8614b640c2837bcdfe21b.png",
     },
 };
@@ -45,7 +45,7 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Badges">
+                <TableRowGroup title="徽章">
                     {settings.order.map(group => (
                         <TableSwitchRow
                             key={group}
@@ -57,7 +57,7 @@ export default function SettingsPage() {
                         />
                     ))}
                 </TableRowGroup>
-                <TableRowGroup title="Order (tap to move up)">
+                <TableRowGroup title="顺序（轻点上移）">
                     {settings.order.map((group, index) => (
                         <TableRow
                             key={group}
@@ -68,28 +68,28 @@ export default function SettingsPage() {
                         />
                     ))}
                 </TableRowGroup>
-                <TableRowGroup title="Amount">
+                <TableRowGroup title="数量">
                     <TableRow
-                        label="Most badges per message"
-                        subLabel="Tap to change. Some people have a dozen Global Badges."
+                        label="每条消息的徽章上限"
+                        subLabel="轻点更改。有些用户拥有十几个 Global Badges 徽章。"
                         icon={<TableRow.Icon source={findAssetId("ic_badge_staff")} />}
-                        trailing={<TableRowTrailingText text={settings.limit > 0 ? String(settings.limit) : "All"} />}
+                        trailing={<TableRowTrailingText text={settings.limit > 0 ? String(settings.limit) : "全部"} />}
                         onPress={() => void (settings.limit = LIMITS[(LIMITS.indexOf(settings.limit) + 1) % LIMITS.length])}
                     />
                 </TableRowGroup>
-                <TableRadioGroup title="Where" value={settings.placement} onChange={(value: Placement) => void (settings.placement = value)}>
+                <TableRadioGroup title="显示位置" value={settings.placement} onChange={(value: Placement) => void (settings.placement = value)}>
                     <TableRadioRow
-                        label="Next to the name and time"
+                        label="名字和时间旁"
                         subLabel={state.nativeHeader
-                            ? "After the timestamp, on a second header line when they don't fit"
-                            : "Needs a newer Distra tweak; for now they get their own line above the message"}
+                            ? "放在时间戳后，放不下时换到第二行"
+                            : "需要更新 Distra 加载器，当前在消息上方单独显示一行"}
                         value="header"
                     />
-                    <TableRadioRow label="Above the message" subLabel="On their own line above the message text" value="text" />
-                    <TableRadioRow label="In the role icon spot" subLabel="The first badge goes where role icons go (when the author has none), the rest next to the name and time" value="name" />
+                    <TableRadioRow label="消息上方" subLabel="在消息正文上方单独显示一行" value="text" />
+                    <TableRadioRow label="身份组图标位置" subLabel="作者没有身份组图标时，在该位置显示第一个徽章，其余放在名字和时间旁" value="name" />
                 </TableRadioGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Tap a badge in chat to see its name (reopen a chat after enabling). Changes apply as messages redraw.
+                    轻点聊天中的徽章可查看名称。启用后请重新打开聊天，更改在消息刷新时生效。
                 </Text>
             </Stack>
         </ScrollView>

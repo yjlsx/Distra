@@ -83,38 +83,38 @@ function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Call screen">
+                <TableRowGroup title="通话界面">
                     <TableSwitchRow
-                        label="Ping chip"
-                        subLabel="Shows your ping in the voice call header. Tap it for the full stats."
+                        label="延迟指示器"
+                        subLabel="在语音通话标题栏显示延迟。轻点可查看完整统计信息。"
                         icon={<TableRow.Icon source={findAssetId("ConnectionFineIcon")} />}
                         value={settings.showChip}
                         onValueChange={(value: boolean) => void (settings.showChip = value)}
                     />
                     <TableSwitchRow
-                        label="Packet loss on the chip"
-                        subLabel="Adds your outbound packet loss next to the ping"
+                        label="显示丢包率"
+                        subLabel="在延迟旁显示发送丢包率"
                         icon={<TableRow.Icon source={findAssetId("ArrowSmallUpIcon")} />}
                         value={settings.chipLoss}
                         onValueChange={(value: boolean) => void (settings.chipLoss = value)}
                     />
                     <TableSwitchRow
-                        label="Per-user stats"
-                        subLabel="Codec, packet loss, jitter and volume for everyone in the call"
+                        label="各用户统计"
+                        subLabel="显示通话中各用户的编解码器、丢包率、抖动和音量"
                         icon={<TableRow.Icon source={findAssetId("GroupIcon") ?? findAssetId("UserIcon")} />}
                         value={settings.showUsers}
                         onValueChange={(value: boolean) => void (settings.showUsers = value)}
                     />
                 </TableRowGroup>
-                <TableRadioGroup title="Refresh the stats sheet every" value={String(settings.refreshMs)} onChange={(value: string) => void (settings.refreshMs = Number(value))}>
-                    <TableRadioRow label="1 second" value="1000" />
-                    <TableRadioRow label="2 seconds" value="2000" />
-                    <TableRadioRow label="5 seconds" value="5000" />
+                <TableRadioGroup title="统计面板刷新间隔" value={String(settings.refreshMs)} onChange={(value: string) => void (settings.refreshMs = Number(value))}>
+                    <TableRadioRow label="1 秒" value="1000" />
+                    <TableRadioRow label="2 秒" value="2000" />
+                    <TableRadioRow label="5 秒" value="5000" />
                 </TableRadioGroup>
-                <TableRowGroup title="Now">
+                <TableRowGroup title="当前通话">
                     <TableRow
-                        label="Open Voice Stats"
-                        subLabel={connected ? undefined : "Join a voice channel or call first"}
+                        label="查看语音统计"
+                        subLabel={connected ? undefined : "请先加入语音频道或通话"}
                         icon={<TableRow.Icon source={findAssetId("AnalyticsIcon") ?? findAssetId("CircleInformationIcon")} />}
                         arrow
                         disabled={!connected}
@@ -123,8 +123,7 @@ function SettingsPage() {
                 </TableRowGroup>
                 {connected ? <StatsList /> : null}
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Ping is the round trip to Discord's voice server. Per-user numbers come from the voice engine and
-                    update every few seconds.
+                    延迟是数据往返 Discord 语音服务器的耗时。各用户的数据来自语音引擎，每隔几秒更新一次。
                 </Text>
             </Stack>
         </ScrollView>

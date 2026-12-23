@@ -65,7 +65,7 @@ export default definePlugin({
         const menu = addProfileMenuItems(patcher, props => {
             const userId = props?.user?.id;
             if (!userId) return;
-            return [{ label: settings.zones[userId] ? "Change Time Zone" : "Set Time Zone", action: () => openZonePickerFromSheet(userId) }];
+            return [{ label: settings.zones[userId] ? "更改时区" : "设置时区", action: () => openZonePickerFromSheet(userId) }];
         });
         if (!profile) logger.warn("Profile not found; local times won't show in profiles");
         if (!menu) logger.warn("Profile menu not found; set time zones from the plugin's settings");

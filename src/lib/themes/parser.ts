@@ -151,7 +151,7 @@ function variantIndex(values: unknown[], base: BaseTheme) {
 /** Describes a theme without applying it. Throws if it isn't one. */
 export function describeTheme(manifest: any): ThemeInfo {
     const format = themeFormat(manifest);
-    if (!format) throw new Error("Not a theme: expected a Vendetta (spec 2), Bunny (spec 3) or Enmity theme");
+    if (!format) throw new Error("主题格式无效，请使用 Vendetta（规范 2）、Bunny（规范 3）或 Enmity 主题");
 
     let modes: ThemeInfo["modes"] = "dark";
     if (format === "bunny") {
@@ -161,7 +161,7 @@ export function describeTheme(manifest: any): ThemeInfo {
     }
 
     const name = manifest.display?.name ?? manifest.name;
-    if (typeof name !== "string" || !name.trim()) throw new Error("The theme has no name");
+    if (typeof name !== "string" || !name.trim()) throw new Error("主题缺少名称");
 
     const ctx: ParseContext = { tokens: new Set(), rawColor: () => undefined, base: modes === "light" ? "light" : "dark" };
     const definition = parseTheme(manifest, { ...ctx, tokens: { has: () => true } as any });
@@ -185,7 +185,7 @@ export function describeTheme(manifest: any): ThemeInfo {
 
 export function parseTheme(manifest: any, ctx: ParseContext): ThemeDefinition {
     const format = themeFormat(manifest);
-    if (!format) throw new Error("Not a theme");
+    if (!format) throw new Error("主题格式无效");
 
     const semantic: Record<string, string> = {};
     const raw: Record<string, string> = {};

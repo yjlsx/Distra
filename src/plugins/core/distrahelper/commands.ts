@@ -10,7 +10,7 @@ import { findPlugin, isOwner, OWNER_ID, SECTIONS, type SectionId, shareName, sug
 
 const option = (args: any[], name: string): string | undefined => args?.find((arg: any) => arg?.name === name)?.value;
 
-const noteOption = { name: "note", description: "Text to put above it", type: ApplicationCommandOptionType.STRING, required: false };
+const noteOption = { name: "note", description: "显示在上方的文字", type: ApplicationCommandOptionType.STRING, required: false };
 
 /** Whether the open chat is a DM (or group DM) with mmeta. */
 function inDmWithOwner() {
@@ -22,9 +22,9 @@ function inDmWithOwner() {
 const ownerCommands: Command[] = [
     {
         name: "plugindisplay",
-        description: "Send plugin cards that Distra users can toggle right in chat",
+        description: "发送可供 Distra 用户在聊天中直接管理的插件卡片",
         options: [
-            { name: "plugins", description: "Plugin names, separated by commas", type: ApplicationCommandOptionType.STRING, required: true },
+            { name: "plugins", description: "插件名称，多个名称用英文逗号分隔", type: ApplicationCommandOptionType.STRING, required: true },
             noteOption,
         ],
         execute(args, ctx) {
@@ -34,9 +34,9 @@ const ownerCommands: Command[] = [
             if (missing.length) {
                 const hints = missing.map(name => {
                     const close = suggestions(name);
-                    return `**${name}**${close.length ? `: did you mean ${close.join(", ")}?` : ""}`;
+                    return `**${name}**${close.length ? `: 可能是 ${close.join(", ")}?` : ""}`;
                 });
-                sendLocalMessage(ctx.channel.id, `Couldn't find:\n${hints.join("\n")}`);
+                sendLocalMessage(ctx.channel.id, `未找到：\n${hints.join("\n")}`);
                 return;
             }
             const records = [...new Map(found.map(record => [record!.id, record!])).values()];
@@ -46,17 +46,17 @@ const ownerCommands: Command[] = [
     },
     {
         name: "updateprompt",
-        description: "Ask a Distra user to update, with a button to their updater",
+        description: "提醒 Distra 用户更新，并附上进入更新页面的按钮",
         options: [noteOption],
         execute: args => ({ content: withNote(option(args, "note") ?? "Your Distra might be out of date.", "-# Distra · update") }),
     },
     {
         name: "settingsprompt",
-        description: "Send a button that opens a page of a Distra user's settings",
+        description: "发送用于打开 Distra 设置页面的按钮",
         options: [
             {
                 name: "section",
-                description: "Which page to open",
+                description: "要打开的页面",
                 type: ApplicationCommandOptionType.STRING,
                 required: true,
                 choices: Object.entries(SECTIONS).map(([value, { label }]) => ({ name: value, displayName: label, value })),
@@ -70,7 +70,7 @@ const ownerCommands: Command[] = [
     },
     {
         name: "debugrequest",
-        description: "Ask a Distra user to share their debug info with one tap",
+        description: "请求 Distra 用户一键分享调试信息",
         options: [noteOption],
         execute: args => ({ content: withNote(option(args, "note") ?? "Could you send me your Distra debug info?", "-# Distra · debug") }),
     },
@@ -79,22 +79,22 @@ const ownerCommands: Command[] = [
 const supportCommands: Command[] = [
     {
         name: "distra-debug",
-        description: "Send your Distra debug info",
+        description: "发送你的 Distra 调试信息",
         execute(_args, ctx) {
             sendDebugInfo(ctx.channel.id);
         },
     },
     {
         name: "distra-plugins",
-        description: "Send your enabled Distra plugins",
+        description: "发送已启用的 Distra 插件列表",
         execute: () => ({ content: "```\n" + (debugInfo().pluginList.slice(0, 1990) || "No plugins enabled") + "\n```" }),
     },
 ];
 
 export function registerHelperCommands() {
     const unregister = [
-        ...ownerCommands.map(command => registerCommand({ ...command, sectionName: "Distra Helper", shouldHide: () => !isOwner() })),
-        ...supportCommands.map(command => registerCommand({ ...command, sectionName: "Distra Helper", shouldHide: () => !isOwner() && !inDmWithOwner() })),
+        ...ownerCommands.map(command => registerCommand({ ...command, sectionName: "Distra 助手", shouldHide: () => !isOwner() })),
+        ...supportCommands.map(command => registerCommand({ ...command, sectionName: "Distra 助手", shouldHide: () => !isOwner() && !inDmWithOwner() })),
     ];
     return () => unregister.forEach(fn => fn());
 }

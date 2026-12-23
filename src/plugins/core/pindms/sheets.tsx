@@ -48,15 +48,15 @@ function PinSheet({ channelId }: { channelId: string }) {
         <ActionSheet>
             <ScrollView style={{ maxHeight: 520 }}>
                 <Stack spacing={16} style={{ paddingBottom: 16 }}>
-                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{current ? "Pinned DM" : "Pin DM"}</Text>
+                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{current ? "已置顶的私信" : "置顶私信"}</Text>
                     {current ? (
                         <TableRowGroup>
-                            <TableRow label="Unpin" icon={<Icon name="PinIcon" />} onPress={act(() => removeFromCategory(channelId))} />
-                            {custom && canMoveChannel(channelId, -1) ? <TableRow label="Move up" icon={<Icon name="ArrowSmallUpIcon" />} onPress={act(() => moveChannel(channelId, -1))} /> : null}
-                            {custom && canMoveChannel(channelId, 1) ? <TableRow label="Move down" icon={<Icon name="ArrowSmallDownIcon" />} onPress={act(() => moveChannel(channelId, 1))} /> : null}
+                            <TableRow label="取消置顶" icon={<Icon name="PinIcon" />} onPress={act(() => removeFromCategory(channelId))} />
+                            {custom && canMoveChannel(channelId, -1) ? <TableRow label="上移" icon={<Icon name="ArrowSmallUpIcon" />} onPress={act(() => moveChannel(channelId, -1))} /> : null}
+                            {custom && canMoveChannel(channelId, 1) ? <TableRow label="下移" icon={<Icon name="ArrowSmallDownIcon" />} onPress={act(() => moveChannel(channelId, 1))} /> : null}
                         </TableRowGroup>
                     ) : null}
-                    <TableRowGroup title={current ? "Move to category" : "Pin to category"}>
+                    <TableRowGroup title={current ? "移动到分组" : "置顶到分组"}>
                         {categories().map(category => (
                             <TableRow
                                 key={category.id}
@@ -67,7 +67,7 @@ function PinSheet({ channelId }: { channelId: string }) {
                             />
                         ))}
                         <TableRow
-                            label="New category"
+                            label="新建分组"
                             icon={<Icon name="PlusSmallIcon" />}
                             arrow
                             onPress={() => {
@@ -89,7 +89,7 @@ function CategoryEditor({ categoryId, channelId }: { categoryId?: string; channe
 
     const save = () => {
         const trimmed = name.trim();
-        if (!trimmed) return Alert.alert("Category name", "Give the category a name.");
+        if (!trimmed) return Alert.alert("分组名称", "请输入分组名称。");
         if (existing) editCategory(existing.id, { name: trimmed, color });
         else createCategory(trimmed, color, channelId);
         hide();
@@ -98,15 +98,15 @@ function CategoryEditor({ categoryId, channelId }: { categoryId?: string; channe
     return (
         <ActionSheet>
             <Stack spacing={16} style={{ paddingBottom: 16 }}>
-                <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{existing ? "Edit category" : "New category"}</Text>
-                <TextInput label="Name" placeholder="Category name" defaultValue={name} onChange={(value: string) => setName(value)} isClearable autoFocus={!existing} />
-                <Text variant="text-sm/semibold" color="text-muted">Colour</Text>
+                <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{existing ? "编辑分组" : "新建分组"}</Text>
+                <TextInput label="名称" placeholder="分组名称" defaultValue={name} onChange={(value: string) => setName(value)} isClearable autoFocus={!existing} />
+                <Text variant="text-sm/semibold" color="text-muted">颜色</Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
                     {SWATCHES.map(swatch => (
                         <Pressable
                             key={swatch}
                             accessibilityRole="button"
-                            accessibilityLabel={`Colour ${hex(swatch)}`}
+                            accessibilityLabel={`颜色 ${hex(swatch)}`}
                             accessibilityState={{ selected: swatch === color }}
                             onPress={() => setColor(swatch)}
                             style={{
@@ -120,7 +120,7 @@ function CategoryEditor({ categoryId, channelId }: { categoryId?: string; channe
                         />
                     ))}
                 </View>
-                <Button text={existing ? "Save" : "Create and pin"} variant="primary" size="lg" onPress={save} />
+                <Button text={existing ? "保存" : "创建并置顶"} variant="primary" size="lg" onPress={save} />
             </Stack>
         </ActionSheet>
     );
@@ -133,11 +133,11 @@ export const openCategoryEditor = (props: { categoryId?: string; channelId?: str
 export function openCategoryActions(categoryId: string) {
     const category = getCategory(categoryId);
     if (!category) return;
-    Alert.alert(category.name, `${category.channels.length} pinned DM${category.channels.length === 1 ? "" : "s"}`, [
-        { text: "Edit", onPress: () => openCategoryEditor({ categoryId }) },
-        ...(canMoveCategory(categoryId, -1) ? [{ text: "Move up", onPress: () => moveCategory(categoryId, -1) }] : []),
-        ...(canMoveCategory(categoryId, 1) ? [{ text: "Move down", onPress: () => moveCategory(categoryId, 1) }] : []),
-        { text: "Delete", style: "destructive" as const, onPress: () => deleteCategory(categoryId) },
-        { text: "Cancel", style: "cancel" as const },
+    Alert.alert(category.name, `已置顶 ${category.channels.length} 个私信会话`, [
+        { text: "编辑", onPress: () => openCategoryEditor({ categoryId }) },
+        ...(canMoveCategory(categoryId, -1) ? [{ text: "上移", onPress: () => moveCategory(categoryId, -1) }] : []),
+        ...(canMoveCategory(categoryId, 1) ? [{ text: "下移", onPress: () => moveCategory(categoryId, 1) }] : []),
+        { text: "删除", style: "destructive" as const, onPress: () => deleteCategory(categoryId) },
+        { text: "取消", style: "cancel" as const },
     ]);
 }

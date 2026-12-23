@@ -25,7 +25,7 @@ export function createBunnyObject() {
         },
         themes: vd.themes,
         // Not supported by Distra yet; present so font-aware plugins degrade gracefully.
-        fonts: { fonts: {}, installFont: () => Promise.reject(new Error("Fonts are not supported by Distra yet")), saveFont: () => Promise.reject(new Error("Fonts are not supported by Distra yet")) },
+        fonts: { fonts: {}, installFont: () => Promise.reject(new Error("Distra 暂不支持通过 Bunny 接口管理字体")), saveFont: () => Promise.reject(new Error("Distra 暂不支持通过 Bunny 接口管理字体")) },
         metro: { ...metro, common: vd.metro.common },
         ui: {
             components: {

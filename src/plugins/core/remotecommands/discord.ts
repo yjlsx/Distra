@@ -48,7 +48,7 @@ const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg
 function documentsPath(): string {
     const files = (globalThis as any).nativeModuleProxy?.NativeFileModule ?? (globalThis as any).__turboModuleProxy?.("NativeFileModule");
     const path = files?.getConstants?.().DocumentsDirPath;
-    if (!path) throw new Error("Can't find the app's documents folder");
+    if (!path) throw new Error("找不到应用的文档文件夹");
     return path;
 }
 
@@ -62,7 +62,7 @@ export async function sendFile(channelId: string, remoteUrl: string, filename: s
     const { CloudUpload } = module("lib/uploader/CloudUpload.tsx") ?? {};
     const UploadPlatform = module("modules/media_uploads/UploadPlatform.tsx")?.UploadPlatform
         ?? module("lib/uploader/Upload.tsx")?.UploadPlatform;
-    if (!CloudUpload || !UploadPlatform) throw new Error("Discord's uploader wasn't found");
+    if (!CloudUpload || !UploadPlatform) throw new Error("未找到 Discord 的上传功能");
     const extension = safeName.split(".").pop()?.toLowerCase() ?? "";
     const upload = new CloudUpload(
         { uri: path, originalUri: path, mimeType: MIME[extension] ?? "application/octet-stream", filename: safeName, platform: UploadPlatform.REACT_NATIVE },
@@ -79,7 +79,7 @@ function parseEmoji(emoji: string) {
 
 export function react(channelId: string, messageId: string, emoji: string) {
     const reactions = module("modules/reactions/ReactionActionCreators.tsx");
-    if (!reactions?.addReaction) throw new Error("Discord's reactions weren't found");
+    if (!reactions?.addReaction) throw new Error("未找到 Discord 的回应功能");
     return reactions.addReaction(channelId, messageId, parseEmoji(emoji));
 }
 
@@ -87,7 +87,7 @@ export function setStatus(text: string, emoji?: string | null, clearAfterMs?: nu
     if (!text) return module("modules/custom_status/utils/removeCustomStatus.tsx")?.default?.();
     const set = module("modules/custom_status/setCustomStatus.tsx")?.default;
     const { ClearAfterValues } = module("modules/custom_status/Constants.tsx") ?? {};
-    if (!set) throw new Error("Discord's custom status wasn't found");
+    if (!set) throw new Error("未找到 Discord 的自定义状态功能");
     return set({
         text,
         emojiInfo: emoji ? parseEmoji(emoji) : null,

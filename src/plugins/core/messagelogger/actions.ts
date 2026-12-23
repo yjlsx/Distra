@@ -62,7 +62,7 @@ function removeFromLogRow(row: any, message: any, hide: () => void) {
     TrashIcon ??= findByProps("TrashIcon")?.TrashIcon;
     return React.createElement(row.type, {
         key: "distra-remove-from-log",
-        label: "Remove from Log",
+        label: "从日志中移除",
         variant: "danger",
         icon: React.createElement(row.props.icon.type, { IconComponent: TrashIcon ?? row.props.icon.props.IconComponent }),
         onPress: () => {

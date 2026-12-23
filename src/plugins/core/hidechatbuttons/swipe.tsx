@@ -52,7 +52,7 @@ export function SwipeCluster({ side, children }: { side: "left" | "right"; child
         if (side === "left") return null;
         return (
             <View {...swipe.panHandlers}>
-                <Pressable accessibilityLabel="Show chat buttons" hitSlop={8} onPress={() => setCollapsed(false)} style={{ width: 24, height: 32, alignItems: "center", justifyContent: "center" }}>
+                <Pressable accessibilityLabel="显示聊天按钮" hitSlop={8} onPress={() => setCollapsed(false)} style={{ width: 24, height: 32, alignItems: "center", justifyContent: "center" }}>
                     <Image source={findAssetId("ChevronSmallRightIcon")} style={{ width: 20, height: 20, tintColor: tint, transform: [{ rotate: "180deg" }] }} />
                 </Pressable>
             </View>

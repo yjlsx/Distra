@@ -10,13 +10,13 @@ import { settings } from "./settings";
 
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
-const STATUS_LABELS = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", streaming: "Streaming", offline: "Offline" } as const;
+const STATUS_LABELS = { online: "在线", idle: "空闲", dnd: "请勿打扰", streaming: "直播中", offline: "离线" } as const;
 
 async function editColor(status: keyof typeof STATUS_LABELS) {
-    const value = await prompt({ title: `${STATUS_LABELS[status]} color`, message: "Hex color, e.g. #23A55A", defaultValue: settings.colors[status], confirmText: "Save" });
+    const value = await prompt({ title: `${STATUS_LABELS[status]}颜色`, message: "十六进制颜色，例如 #23A55A", defaultValue: settings.colors[status], confirmText: "保存" });
     if (value === null) return;
     if (/^#[0-9a-f]{6}$/i.test(value.trim())) settings.colors = { ...settings.colors, [status]: value.trim().toUpperCase() };
-    else showToast("That isn't a #RRGGBB color", findAssetId("ic_warning_24px"));
+    else showToast("请输入 #RRGGBB 格式的颜色", findAssetId("ic_warning_24px"));
 }
 
 export default function SettingsPage() {
@@ -28,14 +28,14 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Show in">
-                    <Switch label="Member and friend lists" field="memberList" icon="FriendsIcon" />
-                    <Switch label="DM list" field="dmList" icon="ChatIcon" />
-                    <Switch label="DM header" field="dmHeader" icon="ChatIcon" />
-                    <Switch label="Profiles" field="profile" icon="UserIcon" />
-                    <Switch label="Show when on a single device" field="showSinglePlatform" icon="MobilePhoneIcon" />
+                <TableRowGroup title="显示位置">
+                    <Switch label="成员和好友列表" field="memberList" icon="FriendsIcon" />
+                    <Switch label="私信列表" field="dmList" icon="ChatIcon" />
+                    <Switch label="私信标题栏" field="dmHeader" icon="ChatIcon" />
+                    <Switch label="个人资料" field="profile" icon="UserIcon" />
+                    <Switch label="仅一台设备在线时也显示" field="showSinglePlatform" icon="MobilePhoneIcon" />
                 </TableRowGroup>
-                <TableRowGroup title="Colors">
+                <TableRowGroup title="颜色">
                     {(Object.keys(STATUS_LABELS) as Array<keyof typeof STATUS_LABELS>).map(status => (
                         <TableRow
                             key={status}
@@ -47,7 +47,7 @@ export default function SettingsPage() {
                     ))}
                 </TableRowGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Changes apply as lists and profiles re-render.
+                    更改会在列表和个人资料刷新时生效。
                 </Text>
             </Stack>
         </ScrollView>

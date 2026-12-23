@@ -1,12 +1,14 @@
 # 简体中文界面分支
 
-`feature/zh-Hans` 提供中文设置界面、Distra 自有插件的中文简介、启动提示和原生日志界面。第三方插件的名称、作者、描述、许可证和来源地址沿用上游资料。
+`feature/zh-Hans` 提供简体中文设置、核心插件设置、插件库、主题库、启动提示和原生日志界面。插件库支持中英文搜索，详情页可查看原名、作者、许可证和来源地址。第三方插件自己的设置页由其作者提供。
 
 ## 在 GitHub 构建和使用
 
-1. 在复刻仓库打开 [Actions → Build](https://github.com/yjlsx/Distra/actions/workflows/build.yml)，点击 **Run workflow**，选择 `feature/zh-Hans` 分支，IPA 地址留空。
+每次推送中文分支，GitHub Actions 都会重新构建并检查动态库中的脚本。
+
+1. 登录 GitHub，打开[中文分支的构建记录](https://github.com/yjlsx/Distra/actions/workflows/build.yml?query=branch%3Afeature%2Fzh-Hans)，选择最近一次成功的构建。手动构建时点击 **Run workflow**，选择 `feature/zh-Hans` 分支，IPA 地址留空。
 2. 构建成功后，在运行页面的 **Artifacts** 下载 `distra-tweak`。解压后的 `dist/Distra.dylib` 用于 LiveContainer 或 IPA 注入。越狱安装包位于 `tweak/packages/`。
-3. 用新的动态库替换旧版，完全退出后再打开 Discord。在设置中找到 **Distra → 插件库**，并在 **Distra → 信息** 核对中文版提交号。
+3. 用新的动态库替换旧版，确保只启用一个 Distra。若使用已注入的 IPA，请重新打包、签名并安装。完全退出后再打开 Discord。在设置中找到 **Distra → 插件库**，并在 **Distra → 信息** 核对中文版提交号。
 
 中文版默认加载内嵌脚本，加载器将修改后的偏好写入 `Documents/Distra/loader.zh-Hans.json`。首次启动沿用原配置中的安全模式等偏好，单独关闭自定义脚本和上游 OTA。手动开启这两项后，外部脚本可能切回英文。更新中文界面时请重新构建并替换动态库。
 

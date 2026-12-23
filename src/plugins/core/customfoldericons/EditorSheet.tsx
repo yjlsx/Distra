@@ -24,7 +24,7 @@ const PICKED_SIZE = 192;
 async function pickFromPhotos(): Promise<string | undefined> {
     const picker = findByProps("openImagePicker", "openImagePickerUnhandled");
     if (!picker?.openImagePicker) {
-        showToast("Photo picker not found");
+        showToast("未找到照片选择器");
         return undefined;
     }
     try {
@@ -33,7 +33,7 @@ async function pickFromPhotos(): Promise<string | undefined> {
         if (!base64) return undefined;
         return base64.startsWith("data:") ? base64 : `data:image/png;base64,${base64}`;
     } catch (e) {
-        logger.warn("Picking a photo failed", e);
+        logger.warn("选择照片失败", e);
         return undefined;
     }
 }
@@ -55,7 +55,7 @@ function EditorSheet({ folderId }: { folderId: string }) {
     };
 
     const save = () => {
-        if (!valid) return showToast("Enter an image link starting with https://");
+        if (!valid) return showToast("请输入以 https:// 开头的图片链接");
         setIcon(folderId, { url: url.trim(), size });
         sheets()?.hideActionSheet?.();
     };
@@ -69,17 +69,17 @@ function EditorSheet({ folderId }: { folderId: string }) {
         <ActionSheet>
             <ScrollView style={{ maxHeight: 600 }} keyboardShouldPersistTaps="handled">
                 <Stack spacing={16} style={{ paddingBottom: 16 }}>
-                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{folder?.name ? `${folder.name} icon` : "Folder icon"}</Text>
+                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{folder?.name ? `${folder.name} 的图标` : "文件夹图标"}</Text>
                     <View style={{ alignItems: "center", minHeight: 96, justifyContent: "center" }}>
                         {valid ? (
                             <CustomIcon icon={{ url: url.trim(), size }} color={folder?.color} size={96} radius={32} />
                         ) : (
-                            <Text variant="text-sm/medium" color="text-muted">Add an image to see it here</Text>
+                            <Text variant="text-sm/medium" color="text-muted">添加图片后可在此预览</Text>
                         )}
                     </View>
                     <TextInput
                         key={inputKey}
-                        label="Image link"
+                        label="图片链接"
                         placeholder="https://example.com/icon.png"
                         defaultValue={picked ? "" : url}
                         onChange={(value: string) => setUrl(value)}
@@ -90,14 +90,14 @@ function EditorSheet({ folderId }: { folderId: string }) {
                     />
                     <TableRowGroup>
                         <TableRow
-                            label={picked ? "Picked from Photos" : "Choose from Photos"}
-                            subLabel={picked ? "Tap to choose another" : undefined}
+                            label={picked ? "已从“照片”中选取" : "从“照片”中选取"}
+                            subLabel={picked ? "轻点以重新选择" : undefined}
                             icon={<Icon name="ImageIcon" />}
                             arrow
                             onPress={choosePhoto}
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="Size">
+                    <TableRowGroup title="尺寸">
                         {SIZES.map(option => (
                             <TableRow
                                 key={option.value}
@@ -107,8 +107,8 @@ function EditorSheet({ folderId }: { folderId: string }) {
                             />
                         ))}
                     </TableRowGroup>
-                    <Button text="Save" variant="primary" size="lg" onPress={save} disabled={!valid} />
-                    {existing ? <Button text="Reset to default" variant="destructive" size="lg" onPress={reset} /> : null}
+                    <Button text="保存" variant="primary" size="lg" onPress={save} disabled={!valid} />
+                    {existing ? <Button text="恢复默认" variant="destructive" size="lg" onPress={reset} /> : null}
                 </Stack>
             </ScrollView>
         </ActionSheet>

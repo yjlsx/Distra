@@ -333,14 +333,14 @@ export function startRemoteDebugger() {
                 const hello = await post("/hello", {
                     loader: { version: loader.version, discord: loader.discord, bundle: loader.bundle, jailbroken: loader.jailbroken },
                 });
-                if (hello.status === 401) throw new Error("the server rejected the token");
+                if (hello.status === 401) throw new Error("服务器拒绝了该令牌");
                 if (!hello.ok) throw new Error(`HTTP ${hello.status}`);
                 failures = 0;
                 setStatus("connected", base);
                 while (!stopped) {
                     const response = await fetch(`${base}/poll?${query}`);
-                    if (response.status === 401) throw new Error("Remote debugger rejected the token");
-                    if (!response.ok) throw new Error(`poll: HTTP ${response.status}`);
+                    if (response.status === 401) throw new Error("远程调试器拒绝了该令牌");
+                    if (!response.ok) throw new Error(`轮询失败，HTTP ${response.status}`);
                     const { commands } = await response.json() as { commands: Array<{ id: string; code: string }> };
                     for (const command of commands ?? []) {
                         const result = await run(command.code);

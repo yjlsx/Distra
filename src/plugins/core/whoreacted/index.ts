@@ -51,8 +51,8 @@ async function enableNative() {
 }
 
 function displayName(user: any, guildId: string | undefined, me: string | undefined) {
-    if (user.id === me) return "You";
-    return (guildId && GuildMemberStore?.getNick?.(guildId, user.id)) || user.globalName || user.global_name || user.username || "Unknown";
+    if (user.id === me) return "你";
+    return (guildId && GuildMemberStore?.getNick?.(guildId, user.id)) || user.globalName || user.global_name || user.username || "未知用户";
 }
 
 function avatarUrl(user: any, guildId: string | undefined) {

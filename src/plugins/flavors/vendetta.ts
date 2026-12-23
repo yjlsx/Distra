@@ -100,7 +100,7 @@ export const vendettaFlavor: FlavorAdapter = {
     },
 
     async start(record, code) {
-        if (!globalThis.vendetta) throw new Error("Vendetta compatibility layer is not loaded");
+        if (!globalThis.vendetta) throw new Error("Vendetta 兼容层尚未加载");
 
         const vendetta = globalThis.vendetta;
         const logger = new Logger(record.manifest.name);

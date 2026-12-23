@@ -29,7 +29,7 @@ function withPress(tree: any, onPress: () => void, label?: string): any {
         if (!isValidElement(node) || depth > 6) return undefined;
         const props: any = node.props;
         if (typeof props.onPress === "function" || typeof props.onLongPress === "function" || props.accessibilityRole === "button") {
-            return cloneElement(node as any, { onPress, accessibilityRole: "button", accessibilityHint: "Shows the role's details" } as any);
+            return cloneElement(node as any, { onPress, accessibilityRole: "button", accessibilityHint: "显示身份组详情" } as any);
         }
         const { children } = props;
         if (Array.isArray(children)) {

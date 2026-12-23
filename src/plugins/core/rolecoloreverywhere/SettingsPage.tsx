@@ -13,11 +13,11 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 type Toggle = { [K in keyof RoleColorSettings]: RoleColorSettings[K] extends boolean ? K : never }[keyof RoleColorSettings];
 
 async function editSaturation() {
-    const value = await prompt({ title: "Message tint", message: "How much of the author's role color to mix into message text, 0-100.", defaultValue: String(settings.messageSaturation), confirmText: "Save" });
+    const value = await prompt({ title: "消息着色", message: "作者身份组颜色在消息文字中的占比，范围为 0–100。", defaultValue: String(settings.messageSaturation), confirmText: "保存" });
     if (value === null) return;
     const number = Number(value.trim());
     if (Number.isFinite(number) && number >= 0 && number <= 100) settings.messageSaturation = Math.round(number);
-    else showToast("Enter a number from 0 to 100", findAssetId("ic_warning_24px"));
+    else showToast("请输入 0 到 100 之间的数字", findAssetId("ic_warning_24px"));
 }
 
 export default function SettingsPage() {
@@ -29,16 +29,16 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Show role colors in">
-                    <Switch label="Mentions in chat" subLabel="@mentions of people take the color of their top role" field="chatMentions" icon="AtIcon" />
-                    <Switch label="Member list role headers" field="memberList" icon="FriendsIcon" />
-                    <Switch label="Voice channel users" subLabel="Names under voice channels in the channel list" field="voiceUsers" icon="VoiceNormalIcon" />
-                    <Switch label="Reactions list" subLabel="Names in the sheet listing who reacted" field="reactorsList" icon="ReactionIcon" />
+                <TableRowGroup title="显示身份组颜色的位置">
+                    <Switch label="聊天中的提及" subLabel="@mentions of people take the color of their top role" field="chatMentions" icon="AtIcon" />
+                    <Switch label="成员列表的身份组标题" field="memberList" icon="FriendsIcon" />
+                    <Switch label="语音频道用户" subLabel="频道列表中语音频道下的用户名" field="voiceUsers" icon="VoiceNormalIcon" />
+                    <Switch label="回应列表" subLabel="显示回应者名单时的用户名" field="reactorsList" icon="ReactionIcon" />
                 </TableRowGroup>
-                <TableRowGroup title="Messages">
-                    <Switch label="Tint messages" subLabel="Mixes the author's role color into their message text" field="colorChatMessages" icon="PaintPaletteIcon" />
+                <TableRowGroup title="消息">
+                    <Switch label="为消息着色" subLabel="将作者的身份组颜色融入消息文字" field="colorChatMessages" icon="PaintPaletteIcon" />
                     <TableRow
-                        label="Tint strength"
+                        label="着色强度"
                         icon={<Icon name="SettingsIcon" />}
                         disabled={!settings.colorChatMessages}
                         trailing={<TableRowTrailingText text={`${settings.messageSaturation}%`} />}
@@ -46,7 +46,7 @@ export default function SettingsPage() {
                     />
                 </TableRowGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Discord already colors message authors, reply authors and member list names. Changes apply as messages and lists redraw.
+                    Discord 已为消息作者、回复作者和成员列表中的名字着色。更改在消息和列表刷新时生效。
                 </Text>
             </Stack>
         </ScrollView>

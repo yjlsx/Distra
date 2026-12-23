@@ -123,16 +123,16 @@ function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Show as real">
-                    <Switch label="Emoji" subLabel="Emoji links (Freemoji, FakeNitro) become inline emoji. Tapping one opens the emoji sheet." field="emojis" icon="ReactionIcon" />
-                    <Switch label="Stickers" subLabel="Sticker links (FreeStickers, FakeNitro) become stickers. Tapping one opens the sticker details." field="stickers" icon="StickerIcon" />
-                    <Switch label="Inside longer messages" subLabel="Off: only messages made of nothing but emoji or a sticker are converted." field="inline" icon="TextIcon" />
+                <TableRowGroup title="显示为原生内容">
+                    <Switch label="表情" subLabel="将 Freemoji 和 FakeNitro 表情链接显示为行内表情，轻点可查看详情。" field="emojis" icon="ReactionIcon" />
+                    <Switch label="贴纸" subLabel="将 FreeStickers 和 FakeNitro 贴纸链接显示为贴纸，轻点可查看详情。" field="stickers" icon="StickerIcon" />
+                    <Switch label="在混合消息中转换" subLabel="关闭后仅转换只包含表情或贴纸的消息。" field="inline" icon="TextIcon" />
                 </TableRowGroup>
-                <TableRowGroup title="Link preview">
-                    <Switch label="Hide the image preview" subLabel="Removes the image under a message once its link was converted." field="hideEmbeds" icon="ImageIcon" />
+                <TableRowGroup title="链接预览">
+                    <Switch label="隐藏图片预览" subLabel="转换链接后隐藏消息下方的预览图片。" field="hideEmbeds" icon="ImageIcon" />
                 </TableRowGroup>
-                <TableRowGroup title="Note">
-                    <TableRow label="Only for you" subLabel="Other people still see a link unless they run something similar. Changes apply to messages as they are redrawn (reopen the chat)." />
+                <TableRowGroup title="说明">
+                    <TableRow label="仅自己可见" subLabel="其他人需要启用类似功能才能看到转换效果。重新打开聊天即可刷新消息。" />
                 </TableRowGroup>
             </Stack>
         </ScrollView>

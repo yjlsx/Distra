@@ -115,7 +115,7 @@ async function run(backend: Backend, manifest: Manifest, result: Result | undefi
             : result?.type === "message" ? [{ type: "send", content: result.content ?? "" }]
                 : result?.type === "local" ? [result]
                     : result?.type === "none" ? []
-                        : (() => { throw new BackendError(`Unknown reply type ${JSON.stringify((result as any)?.type)}`); })();
+                        : (() => { throw new BackendError(`未知的回复类型 ${JSON.stringify((result as any)?.type)}`); })();
 
     for (const action of actions) {
         switch (action.type) {
@@ -127,7 +127,7 @@ async function run(backend: Backend, manifest: Manifest, result: Result | undefi
                 break;
             case "react": {
                 const messageId = action.messageId ?? reply?.message?.id;
-                if (!messageId) throw new BackendError("Reply to a message to react to it");
+                if (!messageId) throw new BackendError("请先回复一条消息再添加回应");
                 await react(channelId, messageId, action.emoji);
                 break;
             }
@@ -144,7 +144,7 @@ async function run(backend: Backend, manifest: Manifest, result: Result | undefi
                 openUrl(resolveUrl(backend, action.url));
                 break;
             default:
-                throw new BackendError(`${manifest.name} asked for an action this Distra doesn't know: ${(action as any)?.type}`);
+                throw new BackendError(`${manifest.name} 请求了当前 Distra 不支持的操作：${(action as any)?.type}`);
         }
     }
 }

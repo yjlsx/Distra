@@ -35,7 +35,7 @@ function createFlavor(flavor: PluginFlavor, label: string): FlavorAdapter {
             } finally {
                 release();
             }
-            if (!plugin) throw new Error("The plugin did not call registerPlugin()");
+            if (!plugin) throw new Error("插件未调用 registerPlugin()");
 
             const registeredPlugin = plugin;
             withLookupOwner(registeredPlugin.name, () => registeredPlugin.onStart());

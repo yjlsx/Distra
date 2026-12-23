@@ -45,7 +45,7 @@ export function Search({ onChangeText, placeholder, style }: { onChangeText?: (v
                         source={findAssetId("MagnifyingGlassIcon") ?? findAssetId("icon-search")}
                     />
                 )}
-                placeholder={placeholder ?? "Search"}
+                placeholder={placeholder ?? "搜索"}
                 onChange={(value: string) => {
                     setQuery(value);
                     onChangeText?.(value);

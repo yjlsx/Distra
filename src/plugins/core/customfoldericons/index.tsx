@@ -67,7 +67,7 @@ function patchFolderMenu() {
     const IconComponent = menuIcon();
     patcher.after("getGuildFolderMenuItems", menu, ([folderId], items) => {
         if (!Array.isArray(items) || folderId == null) return;
-        return [...items, { IconComponent, label: "Change Icon", action: () => openEditor(folderId) }];
+        return [...items, { IconComponent, label: "更改图标", action: () => openEditor(folderId) }];
     });
 }
 

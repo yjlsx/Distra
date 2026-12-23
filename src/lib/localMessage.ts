@@ -28,7 +28,7 @@ export function sendLocalMessage(channelId: string, payload: unknown) {
     const { content, embeds, components } = localMessageOf(payload);
     const creator = findByProps("createBotMessage");
     const actions = findByProps("sendMessage", "receiveMessage");
-    if (!creator?.createBotMessage || !actions?.receiveMessage) throw new Error("Local messages are unavailable");
+    if (!creator?.createBotMessage || !actions?.receiveMessage) throw new Error("本地消息功能暂不可用");
     const message = creator.createBotMessage({ channelId, content: content ?? "", embeds, loggingName: "distra" });
     if (components?.length) message.components = components;
     actions.receiveMessage(channelId, message);

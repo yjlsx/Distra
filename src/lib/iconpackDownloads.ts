@@ -53,7 +53,7 @@ function listRepo(repo: string, ref: string): Promise<string[]> {
     if (!listing) {
         listing = fetch(`https://data.jsdelivr.com/v1/packages/gh/${key}?structure=flat`)
             .then(response => {
-                if (!response.ok) throw new Error(`Couldn't list the packs (HTTP ${response.status})`);
+                if (!response.ok) throw new Error(`获取图标包列表失败 (HTTP ${response.status})`);
                 return response.json();
             })
             .then((data: { files?: { name: string }[] }) => (data.files ?? []).map(file => file.name))
@@ -68,7 +68,7 @@ function listRepo(repo: string, ref: string): Promise<string[]> {
 
 async function listAdditions(id: string): Promise<string[]> {
     const response = await fetch(`https://api.github.com/repos/${ADDITIONS_REPO}/git/trees/${ADDITIONS_REF}?recursive=1`);
-    if (!response.ok) throw new Error(`Couldn't list Distra's additions (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(`获取 Distra 附加图标失败 (HTTP ${response.status})`);
     const data: { tree?: { path: string; type: string }[] } = await response.json();
     return (data.tree ?? []).filter(entry => entry.type === "blob" && entry.path.startsWith(`iconpacks/${id}/`)).map(entry => entry.path);
 }
@@ -86,7 +86,7 @@ export async function downloadPack(id: string, onProgress: (done: number, total:
     const pack = DOWNLOADABLE_PACKS.find(candidate => candidate.id === id);
     const prefix = `/Packs/${id}/`;
     const files = (await listRepo(REPO, REF)).filter(name => name.startsWith(prefix)).map(name => name.slice(prefix.length));
-    if (!files.length) throw new Error(`${id} isn't in ${REPO} any more`);
+    if (!files.length) throw new Error(`${id} 已从 ${REPO} 中移除`);
 
     const downloads: Download[] = files.map(file => ({
         url: `https://cdn.jsdelivr.net/gh/${REPO}@${REF}${encodePath(prefix + file)}`,

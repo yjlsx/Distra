@@ -242,7 +242,7 @@ test("enables a built-in plugin and starts it again on the next launch", async (
     await until(() => first.native.fs.get("plugins/builtins.json")?.includes(id));
     assert.equal(first.native.fs.has("plugins/index.json") && first.native.fs.get("plugins/index.json").includes(id), false, "built-ins aren't stored as installed plugins");
 
-    await assert.rejects(first.context.distra.plugins.uninstallPlugin(id), /can't be uninstalled/);
+    await assert.rejects(first.context.distra.plugins.uninstallPlugin(id), /内置插件只能停用/);
 
     const relaunched = boot({ native: createNative({ files: Object.fromEntries(first.native.fs) }) });
     await until(() => relaunched.context.helloBuiltin === 1);
@@ -322,7 +322,7 @@ test("message logger keeps deleted messages, in red, and survives a relaunch", a
 
     assert.ok(store.getMessage(CHANNEL, "1000000000000000002"), "the deleted message stays in the store");
     let r = row("1000000000000000002");
-    assert.match(r.message.edited, /^deleted/);
+    assert.match(r.message.edited, /^已删除/);
     assert.equal(r.message.content[0].target.linkColor, "color(#F23F43)");
     assert.ok(r.backgroundHighlight.gutterColor);
 
@@ -341,7 +341,7 @@ test("message logger keeps deleted messages, in red, and survives a relaunch", a
     second.dispatcher.dispatch({ type: "LOAD_MESSAGES_SUCCESS", channelId: CHANNEL, messages: [msg("1000000000000000003", "later"), msg("1000000000000000001", "earlier")], hasMoreAfter: false });
     assert.ok(second.store.getMessage(CHANNEL, "1000000000000000002"), "re-inserted after relaunch");
     r = second.row("1000000000000000002");
-    assert.match(r.message.edited, /^deleted/);
+    assert.match(r.message.edited, /^已删除/);
     assert.equal(flatText(r.message.content), "secret");
 });
 

@@ -33,7 +33,7 @@ export default definePlugin({
     },
     async start() {
         await loadSettings();
-        if (await checkNativeSupport() !== "ok") return void logger.warn("The installed Distra tweak can't load fonts; update it to use Font Loader");
+        if (await checkNativeSupport() !== "ok") return void logger.warn("当前 Distra 加载器无法加载字体，请更新后再使用字体加载器");
         // The tweak already applied the saved choice at launch; this keeps it in step with the settings.
         await applyFonts().catch(e => logger.error("Couldn't apply fonts", e));
     },

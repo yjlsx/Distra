@@ -22,13 +22,13 @@ export interface Rank {
 }
 
 export const ranks: Rank[] = [
-    { id: "sprout", title: "Sprout", description: "Your friendship is just starting", days: 0, after: "New", icon: sprout },
-    { id: "blooming", title: "Blooming", description: "Your friendship is getting there!", days: 30, after: "1 month", icon: blooming },
-    { id: "burning", title: "Burning", description: "Your friendship has reached terminal velocity", days: 90, after: "3 months", icon: burning },
-    { id: "fighter", title: "Fighter", description: "Your friendship is strong", days: 182.5, after: "6 months", icon: fighter },
-    { id: "star", title: "Star", description: "Your friendship has been going on for a WHILE", days: 365, after: "1 year", icon: star },
-    { id: "royal", title: "Royal", description: "Your friendship has gone through thick and thin", days: 730, after: "2 years", icon: royal },
-    { id: "besties", title: "Besties", description: "How do you even manage this???", days: 1826.25, after: "5 years", icon: besties },
+    { id: "sprout", title: "萌芽", description: "你们的友谊刚刚开始", days: 0, after: "刚成为好友", icon: sprout },
+    { id: "blooming", title: "绽放", description: "你们越来越熟悉彼此了！", days: 30, after: "1 个月", icon: blooming },
+    { id: "burning", title: "炽热", description: "你们的友谊正在迅速升温", days: 90, after: "3 个月", icon: burning },
+    { id: "fighter", title: "战友", description: "你们的友谊很牢固", days: 182.5, after: "6 个月", icon: fighter },
+    { id: "star", title: "星光", description: "你们已经相伴了一整年", days: 365, after: "1 年", icon: star },
+    { id: "royal", title: "挚友", description: "你们一起经历了风风雨雨", days: 730, after: "2 年", icon: royal },
+    { id: "besties", title: "知己", description: "五年了，你们依然亲密无间！", days: 1826.25, after: "5 年", icon: besties },
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -43,14 +43,12 @@ export function rankFor(days: number): Rank | undefined {
     return reached;
 }
 
-/** "3 days", "5 months", "2 years, 4 months". */
 export function formatDuration(days: number): string {
-    const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
-    if (days < 1) return "less than a day";
-    if (days < 30) return plural(Math.floor(days), "day");
-    const months = Math.floor(days / 30.4375);
-    if (months < 12) return plural(months, "month");
+    if (days < 1) return "不到一天";
+    if (days < 30) return `${Math.floor(days)} 天`;
+    const months = Math.max(1, Math.floor(days / 30.4375));
+    if (months < 12) return `${months} 个月`;
     const years = Math.floor(months / 12);
     const rest = months % 12;
-    return rest ? `${plural(years, "year")}, ${plural(rest, "month")}` : plural(years, "year");
+    return rest ? `${years} 年 ${rest} 个月` : `${years} 年`;
 }

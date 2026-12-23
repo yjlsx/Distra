@@ -157,20 +157,20 @@ function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRadioGroup title="Maximum volume" value={String(settings.multiplier)} onChange={(value: string) => setMultiplier(Number(value))}>
+                <TableRadioGroup title="音量上限" value={String(settings.multiplier)} onChange={(value: string) => setMultiplier(Number(value))}>
                     {MULTIPLIERS.map(multiplier => (
                         <TableRadioRow
                             key={multiplier}
                             label={`${Math.min(ENGINE_MAX, DISCORD_MAX * multiplier)}%`}
-                            subLabel={multiplier === 2 ? `×${multiplier} Discord's maximum (default)` : `×${multiplier} Discord's maximum`}
+                            subLabel={multiplier === 2 ? `Discord 音量上限的 ${multiplier} 倍（默认）` : `Discord 音量上限的 ${multiplier} 倍`}
                             value={String(multiplier)}
                         />
                     ))}
                 </TableRadioGroup>
-                <TableRowGroup title="Boosted volumes">
+                <TableRowGroup title="已增强的音量">
                     <TableRow
-                        label="Reset boosted volumes to 200%"
-                        subLabel="Users and streams you turned up past 200%"
+                        label="将增强过的音量重置为 200%"
+                        subLabel="适用于你调到 200% 以上的用户和直播"
                         icon={<TableRow.Icon source={findAssetId("VoiceNormalIcon") ?? findAssetId("RefreshIcon")} />}
                         trailing={<TableRowTrailingText text={String(boostedCount)} />}
                         disabled={boostedCount === 0}
@@ -178,9 +178,7 @@ function SettingsPage() {
                     />
                 </TableRowGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Applies to user volume (hold a user in a call or open their profile) and stream volume. Discord
-                    syncs at most 200% to your account, so other devices show 200% for boosted users. Very high
-                    values distort; Discord's audio engine caps the final gain at 10×.
+                    适用于用户音量和直播音量。可在通话中长按用户或打开其个人资料进行调节。Discord 最多同步 200% 到账号，其他设备会显示为 200%。音量过高会失真，音频引擎的最终增益上限为 10 倍。
                 </Text>
             </Stack>
         </ScrollView>

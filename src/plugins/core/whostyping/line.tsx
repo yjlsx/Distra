@@ -9,7 +9,7 @@
 import { cloneElement, createElement, isValidElement } from "react";
 import { View } from "react-native";
 
-import { findByProps, findByStoreName, findByStoreNameLazy } from "@/metro";
+import { findByProps, findByStoreNameLazy } from "@/metro";
 import { useStateFromStores } from "@/metro/common";
 import { Text } from "@/ui/components";
 
@@ -44,8 +44,6 @@ function TypingName({ node, userId, guildId, channelId }: { node: any; userId: s
     });
 }
 
-const isEnglish = () => String(findByStoreName("LocaleStore")?.locale ?? "en").toLowerCase().startsWith("en");
-
 /** A bold name like Discord's own, for text Discord rendered without name nodes. */
 const boldName = (userId: string, guildId?: string | null) => (
     <Text variant="text-xs/semibold" color="interactive-text-default">{displayName(userId, guildId)}</Text>
@@ -66,12 +64,12 @@ function rewriteChildren(children: any[], ids: string[], guildId: string | null 
 
 /**
  * Past three typers Discord shows plain "Several people are typing...". The better text names two of them
- * and counts the rest. English only: the sentence is built here, not by Discord's translations.
+ * and counts the rest.
  */
 function severalChildren(ids: string[], guildId: string | null | undefined, channelId: string): any[] {
     const others = ids.length - 2;
     const person = (id: string) => <TypingName key={id} node={boldName(id, guildId)} userId={id} guildId={guildId} channelId={channelId} />;
-    return [person(ids[0]), ", ", person(ids[1]), ` and ${others} others are typing...`];
+    return [person(ids[0]), "、", person(ids[1]), `和其他 ${others} 人正在输入……`];
 }
 
 function rewrite(node: any, ids: string[], guildId: string | null | undefined, channelId: string, depth = 0): any {
@@ -90,7 +88,7 @@ function rewrite(node: any, ids: string[], guildId: string | null | undefined, c
         const next = rewriteChildren(children, ids, guildId, channelId);
         return next ? cloneElement(node, { children: next }) : node;
     }
-    if (typeof children === "string" && ids.length > 3 && settings.alternativeFormatting && isEnglish() && /typing/i.test(children)) {
+    if (typeof children === "string" && ids.length > 3 && settings.alternativeFormatting && /typing|正在输入|正在輸入/i.test(children)) {
         return cloneElement(node, { children: severalChildren(ids, guildId, channelId) });
     }
     const next = rewrite(children, ids, guildId, channelId, depth + 1);

@@ -103,18 +103,18 @@ function store(theme: InstalledTheme) {
 
 async function fetchManifest(url: string) {
     const response = await fetch(url, { cache: "no-store" } as RequestInit);
-    if (!response.ok) throw new Error(`Couldn't download the theme (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(`下载主题失败 (HTTP ${response.status})`);
     const text = await response.text();
     try {
         return JSON.parse(text);
     } catch {
-        throw new Error("That link isn't a theme file (not JSON)");
+        throw new Error("该链接的内容不是 JSON 格式的主题文件");
     }
 }
 
 export async function installFromUrl(url: string) {
     const trimmed = url.trim();
-    if (themeState.installed[trimmed]) throw new Error("That theme is already installed");
+    if (themeState.installed[trimmed]) throw new Error("该主题已安装");
     return store({ id: trimmed, source: "url", url: trimmed, manifest: await fetchManifest(trimmed), installedAt: Date.now() });
 }
 
@@ -123,7 +123,7 @@ export function installFromText(text: string) {
     try {
         manifest = JSON.parse(text);
     } catch {
-        throw new Error("That isn't valid JSON");
+        throw new Error("JSON 格式无效");
     }
     const info = describeTheme(manifest);
     const id = `local:${info.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}`;
@@ -145,7 +145,7 @@ export function applyPluginTheme(id: string, manifest: any) {
 export const isFromLibraryInstalled = (entry: LibraryTheme) => libraryId(entry.id) in themeState.installed;
 
 export function selectTheme(id: string | null) {
-    if (id && !themeState.installed[id]) throw new Error("That theme isn't installed");
+    if (id && !themeState.installed[id]) throw new Error("尚未安装该主题");
     const previous = themeState.selected;
     themeState.selected = id;
     try {

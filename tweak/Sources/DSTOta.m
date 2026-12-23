@@ -111,12 +111,12 @@ static NSComparisonResult DSTCompareSemver(NSString *a, NSString *b) {
 
 static BOOL DSTOtaVerifySignature(NSString *message, NSString *signatureBase64, NSString **errorOut) {
     if (kDistraOtaPublicKeyLength != 65 || kDistraOtaPublicKey[0] != 0x04) {
-        if (errorOut) *errorOut = @"No OTA public key embedded in tweak";
+        if (errorOut) *errorOut = @"加载器未内置 OTA 公钥";
         return NO;
     }
     NSData *sigData = [[NSData alloc] initWithBase64EncodedString:signatureBase64 options:NSDataBase64DecodingIgnoreUnknownCharacters];
     if (!sigData.length) {
-        if (errorOut) *errorOut = @"Invalid base64 signature";
+        if (errorOut) *errorOut = @"签名的 Base64 格式无效";
         return NO;
     }
 
@@ -130,7 +130,7 @@ static BOOL DSTOtaVerifySignature(NSString *message, NSString *signatureBase64, 
     SecKeyRef pubKey = SecKeyCreateWithData((__bridge CFDataRef)keyData, (__bridge CFDictionaryRef)attrs, &keyErr);
     if (!pubKey) {
         NSError *err = (__bridge_transfer NSError *)keyErr;
-        if (errorOut) *errorOut = [NSString stringWithFormat:@"Could not load OTA public key: %@", err.localizedDescription ?: @"unknown"];
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"无法加载 OTA 公钥：%@", err.localizedDescription ?: @"unknown"];
         return NO;
     }
 
@@ -140,14 +140,14 @@ static BOOL DSTOtaVerifySignature(NSString *message, NSString *signatureBase64, 
     CFRelease(pubKey);
     if (!valid) {
         NSError *err = (__bridge_transfer NSError *)verifyErr;
-        if (errorOut) *errorOut = [NSString stringWithFormat:@"OTA signature verification failed%@", err ? [NSString stringWithFormat:@": %@", err.localizedDescription] : @""];
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"OTA 签名验证失败%@", err ? [NSString stringWithFormat:@": %@", err.localizedDescription] : @""];
     }
     return valid;
 }
 
 static BOOL DSTOtaValidateManifest(NSDictionary *manifest, NSString **errorOut) {
     if (![manifest isKindOfClass:NSDictionary.class]) {
-        if (errorOut) *errorOut = @"Manifest must be a JSON object";
+        if (errorOut) *errorOut = @"更新清单必须是 JSON 对象";
         return NO;
     }
     NSString *version = [manifest[@"version"] isKindOfClass:NSString.class] ? manifest[@"version"] : nil;
@@ -158,13 +158,13 @@ static BOOL DSTOtaValidateManifest(NSDictionary *manifest, NSString **errorOut) 
     NSDictionary *builtins = [manifest[@"builtins"] isKindOfClass:NSDictionary.class] ? manifest[@"builtins"] : nil;
 
     if (!version.length || !signature.length || !bundle) {
-        if (errorOut) *errorOut = @"Manifest missing version, bundle, or signature";
+        if (errorOut) *errorOut = @"更新清单缺少版本、脚本包或签名";
         return NO;
     }
     NSString *bundleUrl = [bundle[@"url"] isKindOfClass:NSString.class] ? bundle[@"url"] : nil;
     NSString *bundleSha = [bundle[@"sha256"] isKindOfClass:NSString.class] ? [bundle[@"sha256"] lowercaseString] : nil;
     if (!bundleUrl.length || !DSTIsHex64(bundleSha)) {
-        if (errorOut) *errorOut = @"Manifest bundle entry invalid";
+        if (errorOut) *errorOut = @"更新清单中的脚本包信息无效";
         return NO;
     }
     NSString *builtinsSha = @"";
@@ -172,14 +172,14 @@ static BOOL DSTOtaValidateManifest(NSDictionary *manifest, NSString **errorOut) 
         NSString *bUrl = [builtins[@"url"] isKindOfClass:NSString.class] ? builtins[@"url"] : nil;
         NSString *bSha = [builtins[@"sha256"] isKindOfClass:NSString.class] ? [builtins[@"sha256"] lowercaseString] : nil;
         if (!bUrl.length || !DSTIsHex64(bSha)) {
-            if (errorOut) *errorOut = @"Manifest builtins entry invalid";
+            if (errorOut) *errorOut = @"更新清单中的内置插件信息无效";
             return NO;
         }
         builtinsSha = bSha;
     }
 
     if (DSTCompareSemver(minLoader, DSTLoaderVersion) == NSOrderedDescending) {
-        if (errorOut) *errorOut = [NSString stringWithFormat:@"Update requires tweak %@ or newer (installed: %@)", minLoader, DSTLoaderVersion];
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"更新需要 %@ 或更高版本的加载器（已安装 %@）", minLoader, DSTLoaderVersion];
         return NO;
     }
 
@@ -352,7 +352,7 @@ void DSTOtaMarkStable(void) {
 static NSData *DSTOtaDownloadSync(NSString *urlString, NSString **errorOut) {
     NSURL *url = [NSURL URLWithString:urlString];
     if (!url || (![url.scheme isEqualToString:@"https"] && ![url.scheme isEqualToString:@"http"])) {
-        if (errorOut) *errorOut = [NSString stringWithFormat:@"Invalid download URL: %@", urlString ?: @""];
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"下载链接无效：%@", urlString ?: @""];
         return nil;
     }
     NSURLRequest *request = [NSURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:kOtaDownloadTimeout];
@@ -364,33 +364,33 @@ static NSData *DSTOtaDownloadSync(NSString *urlString, NSString **errorOut) {
         if (!error && status == 200 && data.length > 0) {
             result = data;
         } else {
-            errMsg = [NSString stringWithFormat:@"Download failed (HTTP %ld): %@", (long)status, error.localizedDescription ?: @"empty response"];
+            errMsg = [NSString stringWithFormat:@"下载失败（HTTP %ld）：%@", (long)status, error.localizedDescription ?: @"响应为空"];
         }
         dispatch_semaphore_signal(done);
     }] resume];
     if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)((kOtaDownloadTimeout + 2) * NSEC_PER_SEC))) != 0) {
-        if (errorOut) *errorOut = @"Download timed out";
+        if (errorOut) *errorOut = @"下载超时";
         return nil;
     }
-    if (!result && errorOut) *errorOut = errMsg ?: @"Download failed";
+    if (!result && errorOut) *errorOut = errMsg ?: @"下载失败";
     return result;
 }
 
 void DSTOtaInstallManifest(NSString *manifestText, void (^done)(id result, NSString *error)) {
     if (![manifestText isKindOfClass:NSString.class] || !manifestText.length) {
-        return done(nil, @"Expected manifest JSON string");
+        return done(nil, @"请输入 JSON 格式的更新清单");
     }
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSError *jsonErr;
         id parsed = [NSJSONSerialization JSONObjectWithData:[manifestText dataUsingEncoding:NSUTF8StringEncoding] options:0 error:&jsonErr];
         if (![parsed isKindOfClass:NSDictionary.class]) {
-            return done(nil, [NSString stringWithFormat:@"Invalid manifest JSON: %@", jsonErr.localizedDescription ?: @"not an object"]);
+            return done(nil, [NSString stringWithFormat:@"更新清单的 JSON 格式无效：%@", jsonErr.localizedDescription ?: @"应为对象"]);
         }
         NSDictionary *manifest = parsed;
         NSString *valErr;
         if (!DSTOtaValidateManifest(manifest, &valErr)) {
             DSTLogNative(@"OTA manifest rejected: %@", valErr);
-            return done(nil, valErr ?: @"Manifest verification failed");
+            return done(nil, valErr ?: @"更新清单验证失败");
         }
 
         NSDictionary *bundleMeta = manifest[@"bundle"];
@@ -400,7 +400,7 @@ void DSTOtaInstallManifest(NSString *manifestText, void (^done)(id result, NSStr
         if (!bundleData) return done(nil, dlErr);
         if (![DSTSha256Hex(bundleData) isEqualToString:expectedBundleSha]) {
             DSTLogNative(@"OTA bundle SHA-256 mismatch for %@", manifest[@"version"]);
-            return done(nil, @"Downloaded bundle SHA-256 mismatch");
+            return done(nil, @"下载的脚本包 SHA-256 校验失败");
         }
 
         NSDictionary *builtinsMeta = [manifest[@"builtins"] isKindOfClass:NSDictionary.class] ? manifest[@"builtins"] : nil;
@@ -412,19 +412,19 @@ void DSTOtaInstallManifest(NSString *manifestText, void (^done)(id result, NSStr
             if (!builtinsData) return done(nil, dlErr);
             if (![DSTSha256Hex(builtinsData) isEqualToString:expectedBuiltinsSha]) {
                 DSTLogNative(@"OTA builtins SHA-256 mismatch for %@", manifest[@"version"]);
-                return done(nil, @"Downloaded builtins SHA-256 mismatch");
+                return done(nil, @"下载的内置插件 SHA-256 校验失败");
             }
         }
 
         NSURL *pendingDir = DSTOtaSlotURL(@"pending");
         NSError *writeErr;
         if (!DSTWriteData(bundleData, [pendingDir URLByAppendingPathComponent:@"distra.js"], &writeErr)) {
-            return done(nil, writeErr.localizedDescription ?: @"Failed to write OTA bundle");
+            return done(nil, writeErr.localizedDescription ?: @"无法写入 OTA 脚本包");
         }
         NSURL *pendingBuiltins = [pendingDir URLByAppendingPathComponent:@"builtins.json"];
         if (builtinsData) {
             if (!DSTWriteData(builtinsData, pendingBuiltins, &writeErr)) {
-                return done(nil, writeErr.localizedDescription ?: @"Failed to write OTA builtins");
+                return done(nil, writeErr.localizedDescription ?: @"无法写入 OTA 内置插件");
             }
         } else {
             [NSFileManager.defaultManager removeItemAtURL:pendingBuiltins error:nil];

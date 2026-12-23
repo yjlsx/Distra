@@ -9,12 +9,12 @@ import { COLLAPSED_COUNTS, settings } from "./settings";
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
 function chooseCount() {
-    Alert.alert("Badges while collapsed", "Discord shows 6.", [
+    Alert.alert("收起时显示的徽章数", "Discord 默认显示 6 个。", [
         ...COLLAPSED_COUNTS.map(count => ({
             text: `${count}${settings.collapsedCount === count ? " ✓" : ""}`,
             onPress: () => void (settings.collapsedCount = count),
         })),
-        { text: "Cancel", style: "cancel" as const },
+        { text: "取消", style: "cancel" as const },
     ]);
 }
 
@@ -24,25 +24,25 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Profile badges">
+                <TableRowGroup title="个人资料徽章">
                     <TableSwitchRow
-                        label="Always show every badge"
-                        subLabel="No expand button; badges wrap onto as many lines as they need"
+                        label="始终显示全部徽章"
+                        subLabel="自动换行显示所有徽章，隐藏展开按钮"
                         icon={<Icon name="RibbonIcon" />}
                         value={settings.alwaysExpand}
                         onValueChange={(value: boolean) => void (settings.alwaysExpand = value)}
                     />
                     <TableRow
-                        label="Badges while collapsed"
-                        subLabel="How many show before the expand button"
+                        label="收起时显示的徽章数"
+                        subLabel="展开按钮前显示的徽章数量"
                         icon={<Icon name="ListBulletsIcon" />}
                         disabled={settings.alwaysExpand}
                         trailing={<TableRowTrailingText text={String(settings.collapsedCount)} />}
                         onPress={chooseCount}
                     />
                     <TableSwitchRow
-                        label="Remember expanded"
-                        subLabel="Keep badges expanded on every profile once you expand them, until you collapse them again"
+                        label="记住展开状态"
+                        subLabel="展开后，所有个人资料的徽章都将保持展开，直到再次收起"
                         icon={<Icon name="PinIcon" />}
                         disabled={settings.alwaysExpand}
                         value={settings.rememberExpanded}
@@ -50,8 +50,7 @@ export default function SettingsPage() {
                     />
                 </TableRowGroup>
                 <Text variant="text-sm/medium" color="text-muted">
-                    Discord shows six badges and a "+N" for the rest. With this plugin, "+N ›" expands the list in place and
-                    "‹" collapses it again.
+                    Discord 默认显示六个徽章，其余显示为“+N”。启用后，轻点“+N ›”可原地展开，轻点“‹”可收起。
                 </Text>
             </Stack>
         </ScrollView>

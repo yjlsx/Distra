@@ -47,7 +47,7 @@ function blocksOf(message: any): Block[] {
 function copy(code: string | undefined) {
     if (code == null) return;
     clipboard.setString(code);
-    showToast("Copied code", findAssetId("CopyIcon"));
+    showToast("代码已复制", findAssetId("CopyIcon"));
 }
 
 /** Discord's "YYText replacement" experiment: message text is built in Swift instead of YYText. */
@@ -150,7 +150,7 @@ export default definePlugin({
             const blocks = blocksOf(message);
             return blocks.slice(0, 5).map((block, i) => {
                 const name = getLanguage(block.lang)?.name ?? block.lang;
-                const label = blocks.length > 1 ? `Copy Code Block ${i + 1}${name ? ` (${name})` : ""}` : "Copy Code";
+                const label = blocks.length > 1 ? `复制代码块 ${i + 1}${name ? ` (${name})` : ""}` : "复制代码";
                 return { key: `distra-copy-code-${i}`, label, icon: "CopyIcon", onPress: () => copy(block.code) };
             });
         });

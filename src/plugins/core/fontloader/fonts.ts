@@ -302,7 +302,7 @@ export async function searchGoogleFonts(query: string): Promise<{ family: string
         headers: { "content-type": "application/json+protobuf", "x-user-agent": "grpc-web-javascript/0.1" },
         body: JSON.stringify([[query, null, null, null, null, null, 1], [5], null, 16]),
     });
-    if (!response.ok) throw new Error(`Google Fonts search failed (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(`Google Fonts 搜索失败 (HTTP ${response.status})`);
     const data = await response.json();
     if (!Array.isArray(data?.[1])) return [];
     return data[1]
@@ -315,7 +315,7 @@ async function googleFaces(family: string) {
     const axes = [0, 1].flatMap(italic => [400, 500, 600, 700, 800].map(weight => `${italic},${weight}`)).join(";");
     const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, "+")}:ital,wght@${axes}&display=swap`;
     const response = await fetch(url);
-    if (!response.ok) throw new Error(response.status === 400 ? `Google Fonts has no font called ${family}` : `Couldn't reach Google Fonts (HTTP ${response.status})`);
+    if (!response.ok) throw new Error(response.status === 400 ? `Google Fonts 中没有名为以下名称的字体：${family}` : `无法连接 Google Fonts (HTTP ${response.status})`);
     const css = await response.text();
     const faces: { url: string; weight: number; italic: boolean }[] = [];
     for (const block of css.split("@font-face").slice(1)) {
@@ -325,7 +325,7 @@ async function googleFaces(family: string) {
         // A font split into unicode ranges repeats each weight; the first block is the Latin one.
         if (src && !faces.some(face => face.weight === weight && face.italic === italic)) faces.push({ url: src, weight, italic });
     }
-    if (!faces.length) throw new Error(`Google Fonts didn't return font files for ${family}`);
+    if (!faces.length) throw new Error(`Google Fonts 未返回以下字体的文件：${family}`);
     return faces;
 }
 
@@ -341,7 +341,7 @@ export async function installGoogleFont(family: string): Promise<InstalledFont> 
         monospace ||= info.monospace;
         faces.push({ path, postScriptName: info.postScriptName, weight: face.weight, italic: face.italic });
     }
-    if (!faces.length) throw new Error(`Couldn't load ${family}`);
+    if (!faces.length) throw new Error(`无法加载 ${family}`);
     const font: InstalledFont = { id, name: family, source: "google", faces, monospace: monospace || /mono|code/i.test(family), installedAt: Date.now() };
     settings.fonts[id] = font;
     return settings.fonts[id];
@@ -350,7 +350,7 @@ export async function installGoogleFont(family: string): Promise<InstalledFont> 
 /** A .ttf or .otf (or .ttc collection) from a link. */
 export async function installFontFromUrl(link: string): Promise<InstalledFont> {
     const url = link.trim();
-    if (!/^https?:\/\//i.test(url)) throw new Error("Enter an http(s) link to a .ttf or .otf file");
+    if (!/^https?:\/\//i.test(url)) throw new Error("请输入指向 .ttf 或 .otf 文件的 HTTP(S) 链接");
     const existing = Object.values(settings.fonts).find(font => font.url === url);
     if (existing) return existing;
 
@@ -365,7 +365,7 @@ export async function installFontFromUrl(link: string): Promise<InstalledFont> {
         throw e;
     }
     const usable = infos.filter(info => info.postScriptName);
-    if (!usable.length) throw new Error("That file has no usable fonts");
+    if (!usable.length) throw new Error("该文件中没有可用字体");
     const font: InstalledFont = {
         id,
         name: usable[0].family || usable[0].postScriptName,
@@ -391,7 +391,7 @@ export async function removeFont(id: string) {
 export function describeFaces(font: InstalledFont) {
     const weights = [...new Set(font.faces.map(face => face.weight))].sort((a, b) => a - b);
     const italic = font.faces.some(face => face.italic);
-    return `${weights.join(", ")}${italic ? " · italic" : ""}${font.monospace ? " · monospace" : ""}`;
+    return `${weights.join(", ")}${italic ? " · 斜体" : ""}${font.monospace ? " · 等宽" : ""}`;
 }
 
 /** PostScript name of the font's regular face, for previews (registered once applied). */

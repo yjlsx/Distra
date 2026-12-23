@@ -17,7 +17,7 @@ import { type FontAdjust, type FontGroup, type InstalledFont, settings } from ".
 const Slider = findProp("Slider") as React.ComponentType<any>;
 
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
-const SAMPLE = "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.";
+const SAMPLE = "敏捷的棕色狐狸跃过懒狗。The quick brown fox jumps over the lazy dog. 0123456789";
 const CODE_SAMPLE = "const fox = jump(over, lazyDog);\nreturn fox.speed * 2;";
 
 const errorText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^\w+Error: /, "");
@@ -27,7 +27,7 @@ async function apply() {
         const problems = await applyFonts();
         if (problems.length) showToast(problems[0], findAssetId("ic_warning_24px"));
     } catch (e) {
-        showToast(`Couldn't apply the font: ${errorText(e)}`, findAssetId("ic_warning_24px"));
+        showToast(`无法应用字体：${errorText(e)}`, findAssetId("ic_warning_24px"));
     }
 }
 
@@ -77,16 +77,16 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
     const weights = weightsOf(font);
     const matched = autoMatch[group];
     const canScale = supports("scale");
-    const what = group === "text" ? "Text" : "Code";
+    const what = group === "text" ? "正文" : "代码";
     return (
         <Stack spacing={12}>
             {canScale && supports("metrics") ? (
-                <TableRowGroup title={`${what} font: ${font.name}`}>
+                <TableRowGroup title={`${what}字体：${font.name}`}>
                     <TableSwitchRow
-                        label="Match gg sans's size"
+                        label="匹配 gg sans 的字号"
                         subLabel={matched
-                            ? `Scales ${font.name} to ${percent(matched.scale * 100)} so its letters are about as tall and wide as Discord's font, and spaces chat lines like Discord's`
-                            : "Scales the font so its letters are about as tall and wide as Discord's font"}
+                            ? `将 ${font.name} 缩放至 ${percent(matched.scale * 100)}，使字形宽高和聊天行距接近 Discord 的默认字体`
+                            : "缩放字体，使字形宽高接近 Discord 的默认字体"}
                         icon={<Icon name="TextIcon" />}
                         value={adjust.match}
                         onValueChange={(value: boolean) => onChange({ match: value })}
@@ -95,11 +95,11 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
             ) : null}
             <Card>
                 <Stack spacing={16}>
-                    {canScale || supports("metrics") ? null : <Text variant="text-md/semibold" color="text-default">{`${what} font: ${font.name}`}</Text>}
+                    {canScale || supports("metrics") ? null : <Text variant="text-md/semibold" color="text-default">{`${what}字体：${font.name}`}</Text>}
                     <Preview group={group} adjust={adjust} />
                     {canScale ? (
                         <SliderField
-                            label={adjust.match ? "Size (after matching)" : "Size"}
+                            label={adjust.match ? "字号（匹配后）" : "字号"}
                             value={adjust.size}
                             display={percent(adjust.size)}
                             min={70}
@@ -109,7 +109,7 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
                         />
                     ) : null}
                     <SliderField
-                        label="Line spacing"
+                        label="行距"
                         value={adjust.spacing}
                         display={percent(adjust.spacing)}
                         min={80}
@@ -120,9 +120,9 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
                     {weights.length > 1 ? (
                         // Positions 0-4 for -200 to +200: Discord's Slider drops a value of 0.
                         <SliderField
-                            label="Weight"
+                            label="字重"
                             value={adjust.weight / 100 + 2}
-                            display={`${signed(adjust.weight)} · regular ${faceFor(font, 400, adjust).weight}, bold ${faceFor(font, 700, adjust).weight}`}
+                            display={`${signed(adjust.weight)} · 常规 ${faceFor(font, 400, adjust).weight}，粗体 ${faceFor(font, 700, adjust).weight}`}
                             min={0}
                             max={4}
                             step={1}
@@ -131,7 +131,7 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
                     ) : null}
                     {canScale ? null : (
                         <Text variant="text-sm/medium" color="text-muted">
-                            Font size, and line spacing in the chat, need a newer Distra tweak. Line spacing already applies to the rest of the app.
+                            调整字号和聊天行距需要更新 Distra 加载器。其他界面的行距设置已经生效。
                         </Text>
                     )}
                 </Stack>
@@ -142,10 +142,10 @@ function Adjustments({ group, adjust, onChange }: { group: FontGroup; adjust: Fo
 
 function Unsupported() {
     return (
-        <TableRowGroup title="Font Loader">
+        <TableRowGroup title="字体加载器">
             <TableRow
-                label="Needs a Distra tweak update"
-                subLabel="Custom fonts have to be registered by the Distra tweak, and the one installed doesn't support that yet. Install a newer Distra tweak (or IPA), then come back here."
+                label="需要更新 Distra 加载器"
+                subLabel="当前加载器尚不支持注册自定义字体。请安装新版 Distra 加载器或 IPA，再返回此页。"
                 icon={<Icon name="ic_warning_24px" />}
             />
         </TableRowGroup>
@@ -218,7 +218,7 @@ export default function SettingsPage() {
                 else settings.text = font.id;
             }
             await apply();
-            showToast(`Installed ${font.name}`, findAssetId("CheckmarkLargeIcon"));
+            showToast(`已安装 ${font.name}`, findAssetId("CheckmarkLargeIcon"));
         } catch (e) {
             showToast(errorText(e), findAssetId("ic_warning_24px"));
         } finally {
@@ -227,7 +227,7 @@ export default function SettingsPage() {
     };
 
     const installFromLink = async () => {
-        const url = await prompt({ title: "Install a font", message: "Link to a .ttf or .otf file", confirmText: "Install" });
+        const url = await prompt({ title: "安装字体", message: ".ttf 或 .otf 文件链接", confirmText: "安装" });
         if (url) void install(url, () => installFontFromUrl(url), true);
     };
 
@@ -242,7 +242,7 @@ export default function SettingsPage() {
             <TableRow
                 key={family}
                 label={family}
-                subLabel={busy === family ? "Installing…" : installed ? "Installed" : subLabel}
+                subLabel={busy === family ? "正在安装……" : installed ? "已安装" : subLabel}
                 icon={<Icon name={installed ? "CheckmarkLargeIcon" : "DownloadIcon"} />}
                 disabled={!!busy || !!installed}
                 onPress={() => void install(family, () => installGoogleFont(family), true)}
@@ -253,14 +253,14 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRadioGroup title="Text font" value={settings.text ?? ""} onChange={(value: string) => choose("text", value)}>
-                    <TableRadioRow label="Discord's (gg sans)" value="" />
+                <TableRadioGroup title="正文字体" value={settings.text ?? ""} onChange={(value: string) => choose("text", value)}>
+                    <TableRadioRow label="Discord 默认（gg sans）" value="" />
                     {fonts.map(font => <TableRadioRow key={font.id} label={font.name} subLabel={describeFaces(font)} value={font.id} />)}
                 </TableRadioGroup>
 
-                <TableRadioGroup title="Code font" value={settings.code ?? ""} onChange={(value: string) => choose("code", value)}>
-                    <TableRadioRow label="Discord's (gg mono)" value="" />
-                    <TableRadioRow label="Same as the text font" value="text" />
+                <TableRadioGroup title="代码字体" value={settings.code ?? ""} onChange={(value: string) => choose("code", value)}>
+                    <TableRadioRow label="Discord 默认（gg mono）" value="" />
+                    <TableRadioRow label="与正文字体相同" value="text" />
                     {fonts.filter(font => font.monospace).map(font => <TableRadioRow key={font.id} label={font.name} subLabel={describeFaces(font)} value={font.id} />)}
                 </TableRadioGroup>
 
@@ -275,10 +275,10 @@ export default function SettingsPage() {
                 <Adjustments group="text" adjust={adjustOf("text")} onChange={change => changeAdjust("text", change)} />
                 <Adjustments group="code" adjust={adjustOf("code")} onChange={change => changeAdjust("code", change)} />
 
-                <TableRowGroup title="Options">
+                <TableRowGroup title="选项">
                     <TableSwitchRow
-                        label="Headings too"
-                        subLabel="Also replace the bold heading font Discord uses for big titles"
+                        label="同时替换标题字体"
+                        subLabel="同时替换 Discord 用于大标题的粗体字体"
                         icon={<Icon name="TextIcon" />}
                         value={settings.headings}
                         onValueChange={(value: boolean) => {
@@ -289,46 +289,46 @@ export default function SettingsPage() {
                 </TableRowGroup>
 
                 <TableRadioGroup
-                    title="Apply to"
+                    title="应用范围"
                     value={settings.scope}
                     onChange={(value: "app" | "messages") => {
                         settings.scope = value;
                         void apply();
                     }}
                 >
-                    <TableRadioRow label="Everywhere" subLabel="Messages and the rest of the app" value="app" />
-                    <TableRadioRow label="Messages only" subLabel="Natively drawn text: the chat, not menus or settings" value="messages" />
+                    <TableRadioRow label="全部界面" subLabel="消息及应用的其他界面" value="app" />
+                    <TableRadioRow label="仅消息" subLabel="仅替换聊天中的原生文本，菜单和设置仍用默认字体" value="messages" />
                 </TableRadioGroup>
 
-                <TableRowGroup title="Add fonts">
-                    <TableRow label="Install from a link" subLabel="A .ttf or .otf file" icon={<Icon name="LinkIcon" />} disabled={!!busy} onPress={installFromLink} />
+                <TableRowGroup title="添加字体">
+                    <TableRow label="从链接安装" subLabel=".ttf 或 .otf 文件" icon={<Icon name="LinkIcon" />} disabled={!!busy} onPress={installFromLink} />
                 </TableRowGroup>
 
                 <Stack spacing={8}>
-                    <TextInput placeholder="Search Google Fonts" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
+                    <TextInput placeholder="搜索 Google Fonts" size="md" isClearable defaultValue={query} onChange={(value: string) => setQuery(value)} />
                     {results ? (
                         <TableRowGroup title="Google Fonts">
                             {results.length
-                                ? results.map(font => familyRow(font.family, font.authors.length ? `by ${font.authors.join(", ")}` : undefined))
-                                : <TableRow label="No fonts found" icon={<Icon name="MagnifyingGlassIcon" />} />}
+                                ? results.map(font => familyRow(font.family, font.authors.length ? `作者：${font.authors.join(", ")}` : undefined))
+                                : <TableRow label="未找到字体" icon={<Icon name="MagnifyingGlassIcon" />} />}
                         </TableRowGroup>
                     ) : (
-                        <TableRowGroup title="Popular on Google Fonts">
+                        <TableRowGroup title="Google Fonts 热门字体">
                             {SUGGESTED.map(family => familyRow(family))}
                         </TableRowGroup>
                     )}
                 </Stack>
 
                 {fonts.length ? (
-                    <TableRowGroup title="Installed">
+                    <TableRowGroup title="已安装">
                         {fonts.map(font => (
                             <TableRow
                                 key={font.id}
                                 label={font.name}
-                                subLabel={`${font.source === "google" ? "Google Fonts" : "From a link"} · ${describeFaces(font)}`}
+                                subLabel={`${font.source === "google" ? "Google Fonts" : "来自链接"} · ${describeFaces(font)}`}
                                 icon={<Icon name="TrashIcon" />}
                                 onPress={async () => {
-                                    if (await confirm({ title: `Remove ${font.name}?`, confirmText: "Remove", destructive: true })) await removeFont(font.id);
+                                    if (await confirm({ title: `移除 ${font.name}？`, confirmText: "移除", destructive: true })) await removeFont(font.id);
                                 }}
                             />
                         ))}
@@ -336,9 +336,7 @@ export default function SettingsPage() {
                 ) : null}
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    New fonts, sizes, weights and line spacing show up as text is drawn. Close Discord from the app
-                    switcher and reopen it to change everything, including what's already on screen. Fonts are loaded
-                    by the Distra tweak at launch; disabling this plugin restores Discord's fonts.
+                    新字体、字号、字重和行距会在文本重绘时生效。从多任务界面关闭并重新打开 Discord，即可刷新所有文字。Distra 会在启动时加载字体，停用此插件可恢复默认字体。
                 </Text>
             </Stack>
         </ScrollView>

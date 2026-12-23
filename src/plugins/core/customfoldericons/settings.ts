@@ -23,4 +23,4 @@ export async function loadSettings() {
     settings.icons ??= {};
 }
 
-export const SIZES = [{ label: "Fill", value: 100 }, { label: "Large", value: 80 }, { label: "Medium", value: 60 }];
+export const SIZES = [{ label: "填满", value: 100 }, { label: "大", value: 80 }, { label: "中", value: 60 }];

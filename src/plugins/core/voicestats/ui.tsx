@@ -63,7 +63,7 @@ export function StatsChip() {
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Voice connection: ${label}. Show voice stats`}
+            accessibilityLabel={`语音连接：${label}。查看语音统计`}
             hitSlop={8}
             onPress={openStatsSheet}
             style={{
@@ -95,7 +95,11 @@ const Row = ({ label, value, icon, subLabel }: { label: string; value?: string; 
     />
 );
 
-const titleCase = (value?: string) => value ? value[0].toUpperCase() + value.slice(1) : "—";
+const statusLabels: Record<string, string> = {
+    fine: "良好", average: "一般", bad: "较差",
+    CONNECTED: "已连接", CONNECTING: "正在连接", DISCONNECTED: "已断开", RECONNECTING: "正在重新连接",
+};
+const statusLabel = (value?: string) => value ? statusLabels[value] ?? value : "—";
 
 /** The full stats list. `poll` asks the engine for stats if Discord isn't dispatching them. */
 export function StatsList({ poll = true }: { poll?: boolean }) {
@@ -104,8 +108,8 @@ export function StatsList({ poll = true }: { poll?: boolean }) {
 
     if (!snapshot.connected) {
         return (
-            <TableRowGroup title="Voice connection">
-                <Row label="Not in a voice call" icon="PhoneCallIcon" subLabel={snapshot.state && snapshot.state !== "DISCONNECTED" ? `State: ${snapshot.state}` : "Join a voice channel or call to see its stats."} />
+            <TableRowGroup title="语音连接">
+                <Row label="未在语音通话中" icon="PhoneCallIcon" subLabel={snapshot.state && snapshot.state !== "DISCONNECTED" ? `状态：${statusLabel(snapshot.state)}` : "加入语音频道或通话即可查看统计信息。"} />
             </TableRowGroup>
         );
     }
@@ -118,33 +122,33 @@ export function StatsList({ poll = true }: { poll?: boolean }) {
 
     return (
         <Stack spacing={16}>
-            <TableRowGroup title="Connection">
-                <Row label="Ping" icon="ConnectionFineIcon" value={format.ms(snapshot.lastPing)} subLabel={recentPings ? `Average ${format.ms(snapshot.averagePing)} · last: ${recentPings}` : `Average ${format.ms(snapshot.averagePing)}`} />
-                <Row label="Quality" icon="SpeedometerIcon" value={titleCase(snapshot.quality)} />
-                <Row label="Outbound packet loss" icon="ArrowSmallUpIcon" value={format.percent(snapshot.outboundLossRate)} />
-                <Row label="Connected for" icon="ClockIcon" value={format.duration(snapshot.duration)} />
-                <Row label="State" icon="CircleInformationIcon" value={snapshot.state ?? "—"} />
+            <TableRowGroup title="连接">
+                <Row label="延迟" icon="ConnectionFineIcon" value={format.ms(snapshot.lastPing)} subLabel={recentPings ? `平均 ${format.ms(snapshot.averagePing)} · 最近一次 ${recentPings}` : `平均 ${format.ms(snapshot.averagePing)}`} />
+                <Row label="质量" icon="SpeedometerIcon" value={statusLabel(snapshot.quality)} />
+                <Row label="发送丢包率" icon="ArrowSmallUpIcon" value={format.percent(snapshot.outboundLossRate)} />
+                <Row label="已连接时长" icon="ClockIcon" value={format.duration(snapshot.duration)} />
+                <Row label="状态" icon="CircleInformationIcon" value={statusLabel(snapshot.state)} />
             </TableRowGroup>
 
-            <TableRowGroup title="Server">
-                {snapshot.channelName ? <Row label="Channel" icon="VoiceNormalIcon" value={snapshot.channelName} subLabel={snapshot.guildName} /> : null}
-                <Row label="Region" icon="GlobeEarthIcon" value={snapshot.region?.toUpperCase() ?? "—"} subLabel={snapshot.rtcRegion ? `Channel region setting: ${snapshot.rtcRegion}` : undefined} />
-                <Row label="Voice server" icon="ServerIcon" value={snapshot.hostname?.replace(/\.discord\.media$/, "") ?? "—"} />
+            <TableRowGroup title="服务器">
+                {snapshot.channelName ? <Row label="频道" icon="VoiceNormalIcon" value={snapshot.channelName} subLabel={snapshot.guildName} /> : null}
+                <Row label="地区" icon="GlobeEarthIcon" value={snapshot.region?.toUpperCase() ?? "—"} subLabel={snapshot.rtcRegion ? `频道地区设置：${snapshot.rtcRegion}` : undefined} />
+                <Row label="语音服务器" icon="ServerIcon" value={snapshot.hostname?.replace(/\.discord\.media$/, "") ?? "—"} />
             </TableRowGroup>
 
-            <TableRowGroup title="Your audio">
-                <Row label="Codec" icon="MicrophoneIcon" value={out?.codec ?? "—"} />
-                <Row label="Bitrate" icon="ArrowSmallUpIcon" value={format.bitrate(out?.bitrate)} subLabel={snapshot.availableOutgoingBitrate != null ? `Available upload: ${format.bitrate(snapshot.availableOutgoingBitrate)}` : undefined} />
-                <Row label="Packets sent" icon="AnalyticsIcon" value={format.count(out?.packets)} subLabel={out?.packetsLost != null ? `Reported lost: ${format.count(out.packetsLost)} (${format.percent(out.lossPercent)})` : undefined} />
+            <TableRowGroup title="我的音频">
+                <Row label="编解码器" icon="MicrophoneIcon" value={out?.codec ?? "—"} />
+                <Row label="比特率" icon="ArrowSmallUpIcon" value={format.bitrate(out?.bitrate)} subLabel={snapshot.availableOutgoingBitrate != null ? `可用上传带宽：${format.bitrate(snapshot.availableOutgoingBitrate)}` : undefined} />
+                <Row label="已发送数据包" icon="AnalyticsIcon" value={format.count(out?.packets)} subLabel={out?.packetsLost != null ? `报告丢包：${format.count(out.packetsLost)}（${format.percent(out.lossPercent)}）` : undefined} />
             </TableRowGroup>
 
-            <TableRowGroup title="Security">
-                <Row label="Transport encryption" icon="LockIcon" value={snapshot.encryptionMode ?? "—"} />
-                <Row label="End-to-end encryption" icon="ShieldLockIcon" value={snapshot.e2ee ?? "—"} />
+            <TableRowGroup title="安全">
+                <Row label="传输加密" icon="LockIcon" value={snapshot.encryptionMode ?? "—"} />
+                <Row label="端到端加密" icon="ShieldLockIcon" value={snapshot.e2ee ?? "—"} />
             </TableRowGroup>
 
             {settings.showUsers && snapshot.users.length ? (
-                <TableRowGroup title={`Users (${snapshot.users.length})`}>
+                <TableRowGroup title={`用户（${snapshot.users.length}）`}>
                     {snapshot.users.map(user => (
                         <Row
                             key={user.userId}
@@ -154,23 +158,23 @@ export function StatsList({ poll = true }: { poll?: boolean }) {
                             subLabel={[
                                 user.codec,
                                 user.bitrate != null ? format.bitrate(user.bitrate) : undefined,
-                                user.jitter != null ? `jitter ${Math.round(user.jitter)} ms` : undefined,
-                                user.volume != null ? `volume ${Math.round(user.volume)}%${user.muted ? " (muted)" : ""}` : undefined,
-                            ].filter(Boolean).join(" · ") || "No stats yet"}
+                                user.jitter != null ? `抖动 ${Math.round(user.jitter)} ms` : undefined,
+                                user.volume != null ? `音量 ${Math.round(user.volume)}%${user.muted ? "（已静音）" : ""}` : undefined,
+                            ].filter(Boolean).join(" · ") || "暂无统计数据"}
                         />
                     ))}
                 </TableRowGroup>
             ) : null}
 
             {transportExtras.length ? (
-                <TableRowGroup title="Transport (raw)">
+                <TableRowGroup title="传输数据（原始）">
                     {transportExtras.map(([key, value]) => <Row key={key} label={key} value={String(value)} />)}
                 </TableRowGroup>
             ) : null}
 
             <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                {snapshot.statsAge == null ? "Waiting for stats from the voice engine…" : `Engine stats updated ${Math.round(snapshot.statsAge / 1000)}s ago`}
-                {snapshot.mediaSessionId ? `\nMedia session ${snapshot.mediaSessionId}` : ""}
+                {snapshot.statsAge == null ? "正在等待语音引擎返回统计数据……" : `引擎统计更新于 ${Math.round(snapshot.statsAge / 1000)} 秒前`}
+                {snapshot.mediaSessionId ? `\n媒体会话 ${snapshot.mediaSessionId}` : ""}
             </Text>
         </Stack>
     );
@@ -181,7 +185,7 @@ export function StatsSheet() {
         <ActionSheet>
             <ScrollView style={{ maxHeight: 620 }} contentContainerStyle={{ paddingBottom: 24 }}>
                 <Stack spacing={16}>
-                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>Voice Stats</Text>
+                    <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>语音统计</Text>
                     <StatsList />
                 </Stack>
             </ScrollView>

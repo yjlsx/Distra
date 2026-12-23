@@ -25,7 +25,7 @@ export function installErrorGuard(showError: (message: string) => void) {
             if (Date.now() - lastToast > TOAST_EVERY_MS) {
                 lastToast = Date.now();
                 try {
-                    showError(`A plugin hit an error: ${String(error?.message ?? error).slice(0, 120)}`);
+                    showError(`插件运行出错：${String(error?.message ?? error).slice(0, 120)}`);
                 } catch { }
             }
             return;

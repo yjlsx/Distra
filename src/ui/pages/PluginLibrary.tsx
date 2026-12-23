@@ -11,11 +11,12 @@ import { NavigationNative } from "@/metro/common";
 import { builtins, flavors, installPlugin, normalizeUrl, plugins } from "@/plugins/manager";
 import type { PluginRecord } from "@/plugins/types";
 import { Stack, TableRow, TableRowGroup, Text, TextInput } from "@/ui/components";
+import { pluginText } from "@/ui/i18n/zh-Hans";
 import { openPage } from "@/ui/settings";
 import { showToast } from "@/ui/toasts";
 
 import recommended from "../../../builtin-plugins/recommended.json";
-import { authorsOf, descriptionOf, PluginDetails } from "./Plugins";
+import { authorsOf, descriptionOf, nameOf, PluginDetails, warningOf } from "./Plugins";
 
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
@@ -37,12 +38,18 @@ function chooseFilter(current: Filter, onChange: (filter: Filter) => void) {
     ]);
 }
 
+const recommendations = recommended.plugins.map(plugin => {
+    const id = normalizeUrl(plugin.installUrl);
+    const localized = pluginText[id] ?? plugin;
+    return { plugin, id, localized };
+});
+
 const matches = (record: PluginRecord, query: string, filter: Filter) => {
     if (filter === "enabled" && !record.enabled) return false;
     if (filter === "vendetta" && record.flavor !== "vendetta") return false;
     if (filter === "enmity" && record.flavor !== "enmity") return false;
     if (!query) return true;
-    const haystack = [record.manifest.name, record.manifest.description, descriptionOf(record), authorsOf(record)].join(" ").toLowerCase();
+    const haystack = [nameOf(record), record.manifest.name, record.manifest.description, descriptionOf(record), authorsOf(record)].join(" ").toLowerCase();
     return query.toLowerCase().split(/\s+/).every(word => haystack.includes(word));
 };
 
@@ -65,9 +72,10 @@ export default function PluginLibrary() {
         .sort((a, b) => a.manifest.name.localeCompare(b.manifest.name));
 
     const installed = new Set(Object.keys(plugins));
-    const extras = recommended.plugins.filter(plugin =>
+    const extras = recommendations.filter(({ plugin, localized }) =>
         filter !== "enmity" && filter !== "enabled"
-        && (!query || `${plugin.name} ${plugin.description} ${plugin.authors.join(" ")}`.toLowerCase().includes(query.toLowerCase())));
+        && (!query || [localized.name, localized.description, plugin.name, plugin.description, ...plugin.authors]
+            .join(" ").toLowerCase().includes(query.toLowerCase())));
 
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }} keyboardShouldPersistTaps="handled">
@@ -90,7 +98,7 @@ export default function PluginLibrary() {
                     ) : list.map(record => (
                         <TableRow
                             key={record.id}
-                            label={record.manifest.name}
+                            label={nameOf(record)}
                             subLabel={[
                                 statusLabel(record),
                                 descriptionOf(record),
@@ -98,26 +106,26 @@ export default function PluginLibrary() {
                             ].filter(Boolean).join("\n")}
                             icon={<Icon name={record.error ? "ic_warning_24px" : record.enabled ? "CheckmarkLargeIcon" : "PuzzlePieceIcon"} />}
                             arrow
-                            onPress={() => openPage(record.manifest.name, () => <PluginDetails id={record.id} />, navigation)}
+                            onPress={() => openPage(nameOf(record), () => <PluginDetails id={record.id} />, navigation)}
                         />
                     ))}
                 </TableRowGroup>
 
                 {extras.length > 0 && (
                     <TableRowGroup title="更多插件（从作者处安装）">
-                        {extras.map(plugin => {
-                            const isInstalled = installed.has(normalizeUrl(plugin.installUrl));
+                        {extras.map(({ plugin, id, localized }) => {
+                            const isInstalled = installed.has(id);
                             return (
                                 <TableRow
                                     key={plugin.installUrl}
-                                    label={plugin.name}
-                                    subLabel={[plugin.description, `作者：${plugin.authors.join(", ")}`, plugin.warning].filter(Boolean).join("\n")}
+                                    label={localized.name}
+                                    subLabel={[localized.description, `作者：${plugin.authors.join(", ")}`, warningOf(plugin.warning)].filter(Boolean).join("\n")}
                                     icon={<Icon name={isInstalled ? "CheckmarkLargeIcon" : "DownloadIcon"} />}
                                     disabled={isInstalled}
                                     onPress={async () => {
                                         try {
                                             const record = await installPlugin(plugin.installUrl, "vendetta");
-                                            showToast(`已安装 ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
+                                            showToast(`已安装 ${nameOf(record)}`, findAssetId("CheckmarkLargeIcon"));
                                         } catch (e) {
                                             Alert.alert("安装失败", errorToString(e));
                                         }

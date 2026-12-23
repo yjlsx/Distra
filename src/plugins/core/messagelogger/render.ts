@@ -132,7 +132,7 @@ export function patchRows(patcher: Patcher) {
             const stored = logged.get(id)!;
             if (Array.isArray(row.message.content)) row.message.content = colorText(row.message.content, settings.deletedTextColor, message);
             row.message.textColor = color(settings.deletedTextColor);
-            row.message.edited = settings.showDeleteTime ? `deleted ${timeLabel(stored.deleted_at!)}` : "deleted";
+            row.message.edited = settings.showDeleteTime ? `已删除于 ${timeLabel(stored.deleted_at!)}` : "已删除";
             if (settings.highlightDeleted) {
                 row.backgroundHighlight = {
                     ...row.backgroundHighlight,
@@ -142,7 +142,7 @@ export function patchRows(patcher: Patcher) {
             }
             const lost = swapImages(row.message, stored);
             if (lost.length && Array.isArray(row.message.content)) {
-                const note = lost.map(name => `🖼 ${name} (deleted before it could be saved)`).join("\n");
+                const note = lost.map(name => `🖼 ${name}（保存前已被删除）`).join("\n");
                 const line = colored([text(note)], settings.deletedTextColor, message);
                 row.message.content = row.message.content.length ? [...row.message.content, text("\n"), line] : [line];
             }

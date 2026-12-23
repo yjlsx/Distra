@@ -77,26 +77,26 @@ async function call<T>(backend: Backend, endpoint: string, body?: unknown): Prom
     });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new BackendError("The backend didn't answer in time")), TIMEOUT_MS);
+        timer = setTimeout(() => reject(new BackendError("后端响应超时")), TIMEOUT_MS);
     });
     let response: Response;
     try {
         response = await Promise.race([request, timeout]);
     } catch (e) {
-        throw e instanceof BackendError ? e : new BackendError(`Couldn't reach ${backend.url}`);
+        throw e instanceof BackendError ? e : new BackendError(`无法连接 ${backend.url}`);
     } finally {
         clearTimeout(timer);
     }
     const data: any = await response.json().catch(() => null);
-    if (!response.ok) throw new BackendError(data?.error ?? `The backend replied ${response.status}`);
+    if (!response.ok) throw new BackendError(data?.error ?? `后端返回 ${response.status}`);
     return data as T;
 }
 
 export async function fetchManifest(backend: Backend): Promise<Manifest> {
     const manifest = await call<Manifest>(backend, "manifest");
-    if (!manifest || !Array.isArray(manifest.commands)) throw new BackendError("Not a Remote Commands backend");
+    if (!manifest || !Array.isArray(manifest.commands)) throw new BackendError("地址未提供 Remote Commands 服务");
     if (Math.floor(Number(manifest.protocol)) > PROTOCOL) {
-        throw new BackendError(`Needs protocol ${manifest.protocol}; this Distra speaks ${PROTOCOL}`);
+        throw new BackendError(`需要协议版本 ${manifest.protocol}，当前 Distra 使用版本 ${PROTOCOL}`);
     }
     return manifest;
 }

@@ -10,7 +10,7 @@ import { nativeStatus, settings } from "./settings";
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
 async function editNumber(title: string, current: number, min: number, max: number, apply: (value: number) => void) {
-    const value = await prompt({ title, message: `${min} to ${max}`, defaultValue: String(current), confirmText: "Save" });
+    const value = await prompt({ title, message: `${min} 到 ${max}`, defaultValue: String(current), confirmText: "保存" });
     const number = Math.floor(Number(value));
     if (value !== null && Number.isFinite(number)) apply(Math.min(max, Math.max(min, number)));
 }
@@ -23,57 +23,56 @@ export default function SettingsPage() {
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 {nativeStatus.checked && !avatars && (
                     <Text variant="text-sm/medium" color="text-feedback-warning">
-                        This version of the Distra tweak can't draw avatars in reaction pills. Update the tweak, or turn on the
-                        names line below.
+                        当前 Distra 加载器无法在回应按钮内绘制头像。请更新加载器，或开启下方的用户名显示。
                     </Text>
                 )}
 
-                <TableRowGroup title="Avatars">
+                <TableRowGroup title="头像">
                     <TableRow
-                        label="Avatars per reaction"
-                        subLabel="Shown inside the pill, after the count"
+                        label="每种回应的头像数"
+                        subLabel="在回应按钮内显示，位于数量后方"
                         icon={<Icon name="FriendsIcon" />}
                         trailing={<TableRowTrailingText text={String(settings.maxAvatars)} />}
                         disabled={!avatars}
-                        onPress={() => editNumber("Avatars per reaction", settings.maxAvatars, 1, 8, v => settings.maxAvatars = v)}
+                        onPress={() => editNumber("每种回应的头像数", settings.maxAvatars, 1, 8, v => settings.maxAvatars = v)}
                     />
                     <TableRow
-                        label="Skip messages with more than"
-                        subLabel="Distinct reactions; busy messages stay as they are"
+                        label="跳过回应种类过多的消息"
+                        subLabel="超过上限的消息保持原样"
                         icon={<Icon name="ReactionIcon" />}
-                        trailing={<TableRowTrailingText text={`${settings.maxReactions} reactions`} />}
-                        onPress={() => editNumber("Skip messages with more reactions than", settings.maxReactions, 1, 20, v => settings.maxReactions = v)}
+                        trailing={<TableRowTrailingText text={`${settings.maxReactions} 种回应`} />}
+                        onPress={() => editNumber("回应种类上限", settings.maxReactions, 1, 20, v => settings.maxReactions = v)}
                     />
                     <TableSwitchRow
-                        label="Fetch reactors"
-                        subLabel="Ask Discord who reacted when it hasn't loaded them yet (one request at a time, once per reaction). Off: only reactors Discord already knows, such as you and anyone seen in the reactions sheet."
+                        label="获取回应者"
+                        subLabel="若 Discord 尚未加载回应者，则逐一请求，每种回应请求一次。关闭后仅显示已加载的人，例如你自己和曾在回应列表中查看过的用户。"
                         icon={<Icon name="DownloadIcon" />}
                         value={settings.fetchReactors}
                         onValueChange={(value: boolean) => void (settings.fetchReactors = value)}
                     />
                 </TableRowGroup>
 
-                <TableRowGroup title="Names line">
+                <TableRowGroup title="用户名">
                     <TableSwitchRow
-                        label="Show names under messages"
-                        subLabel={"Adds a line like \"🗿 Alice, Bob +3\" at the end of the message. Tap the names to open the full list."}
+                        label="在消息下方显示名字"
+                        subLabel={"在消息末尾添加一行，例如“🗿 Alice、Bob +3”。轻点名字可查看完整列表。"}
                         icon={<Icon name="TextIcon" />}
                         value={settings.namesLine}
                         onValueChange={(value: boolean) => void (settings.namesLine = value)}
                     />
                     {settings.namesLine && (
                         <TableRow
-                            label="Names per reaction"
-                            subLabel="The rest show as +N"
+                            label="每种回应的名字数"
+                            subLabel="其余用户以 +N 显示"
                             icon={<Icon name="UserIcon" />}
                             trailing={<TableRowTrailingText text={String(settings.maxNames)} />}
-                            onPress={() => editNumber("Names per reaction", settings.maxNames, 1, 10, v => settings.maxNames = v)}
+                            onPress={() => editNumber("每种回应的名字数", settings.maxNames, 1, 10, v => settings.maxNames = v)}
                         />
                     )}
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Changes apply as messages redraw.
+                    更改会在消息刷新时生效。
                 </Text>
             </Stack>
         </ScrollView>

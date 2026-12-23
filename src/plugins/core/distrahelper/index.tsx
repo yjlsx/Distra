@@ -19,7 +19,7 @@ import { createPatcher } from "@/lib/patcher";
 import { redrawMessages } from "@/lib/rowRedraw";
 import { findByFilePath, findByNameLazy, findByProps, findByStoreName } from "@/metro";
 import { onPluginsChanged } from "@/plugins/manager";
-import { PluginDetails } from "@/ui/pages/Plugins";
+import { descriptionOf, nameOf, PluginDetails } from "@/ui/pages/Plugins";
 
 import { definePlugin } from "../types";
 import { registerHelperCommands } from "./commands";
@@ -34,7 +34,7 @@ let unsubscribe: (() => void) | undefined;
 
 const RowManager = findByNameLazy("RowManager");
 const REPO = "https://github.com/OMetaVR/Distra";
-const RELEASES = `${REPO}/releases`;
+const CHINESE_BUILDS = "https://github.com/yjlsx/Distra/actions/workflows/build.yml?query=branch%3Afeature%2Fzh-Hans";
 const LINK_PREFIX = `${REPO}#distra-helper:`;
 
 const BLURPLE = 0x5865f2;
@@ -57,35 +57,35 @@ function cardsFor(content: string | undefined): Card[] | null {
             const names = [...new Set(marker.arg.split(",").map(name => name.trim()).filter(Boolean))].slice(0, 10);
             return names.map(name => {
                 const record = findPlugin(name);
-                if (!record) return { title: name, description: "This plugin isn't in Distra for iOS.", footer: "Distra plugin · not available", color: GREY, action: `plugin:${name}` };
+                if (!record) return { title: name, description: "iOS 版 Distra 暂无此插件。", footer: "Distra 插件 · 暂不可用", color: GREY, action: `plugin:${name}` };
                 const state = pluginState(record);
                 return {
-                    title: record.manifest.name,
-                    description: record.manifest.description ?? "",
-                    footer: `Distra plugin · ${state} · tap to manage`,
+                    title: nameOf(record),
+                    description: descriptionOf(record) ?? "",
+                    footer: `Distra 插件 · ${state} · 轻点管理`,
                     color: record.enabled ? GREEN : GREY,
                     action: `plugin:${name}`,
                 };
             });
         }
         case "update":
-            return [{ title: "Check for a Distra update", description: `You're on ${versionLine()}.`, footer: "Tap to see Distra's releases", color: BLURPLE, action: "update" }];
+            return [{ title: "检查 Distra 更新", description: `当前版本为 ${versionLine()}。`, footer: "轻点查看 Distra 中文版构建", color: BLURPLE, action: "update" }];
         case "open": {
             const section = SECTIONS[marker.arg as SectionId];
             if (!section) return null;
             return [{
-                title: `Open ${section.label}`,
-                description: section.page ? "Opens the right page in your Distra settings." : `Distra for iOS doesn't have ${section.label}.`,
-                footer: section.page ? "Tap to open" : "Not on iOS",
+                title: `打开${section.label}`,
+                description: section.page ? "打开 Distra 设置中的对应页面。" : `iOS 版 Distra 暂不支持${section.label}。`,
+                footer: section.page ? "轻点打开" : "iOS 暂不支持",
                 color: BLURPLE,
                 action: `open:${marker.arg}`,
             }];
         }
         case "debug":
             return [{
-                title: "Share your debug info",
-                description: "Sends your Distra build, Discord build, iOS version and enabled plugins to this chat, after you confirm.",
-                footer: "Tap to send",
+                title: "分享调试信息",
+                description: "确认后会在当前聊天中发送 Distra 和 Discord 构建号、iOS 版本及已启用的插件列表。",
+                footer: "轻点发送",
                 color: BLURPLE,
                 action: "debug",
             }];
@@ -133,18 +133,18 @@ function runAction(action: string, channelId: string | undefined) {
     switch (kind) {
         case "plugin": {
             const record = findPlugin(arg);
-            if (!record) return Alert.alert(arg, "This plugin isn't in your version of Distra for iOS. Try updating!");
-            openPageModal(record.manifest.name, () => <PluginDetails id={record.id} />);
+            if (!record) return Alert.alert(arg, "当前 iOS 版 Distra 未提供此插件，请尝试更新。");
+            openPageModal(nameOf(record), () => <PluginDetails id={record.id} />);
             return;
         }
         case "update":
-            return Alert.alert("Check for a Distra update", `You're on ${versionLine()}.\n\nNew builds are published on GitHub.`, [
-                { text: "Close", style: "cancel" },
-                { text: "Open releases", onPress: () => void Linking.openURL(RELEASES) },
+            return Alert.alert("检查 Distra 更新", `当前版本为 ${versionLine()}。登录 GitHub 后，可从构建页面下载中文版的 distra-tweak。`, [
+                { text: "关闭", style: "cancel" },
+                { text: "查看中文版构建", onPress: () => void Linking.openURL(CHINESE_BUILDS) },
             ]);
         case "open": {
             const section = SECTIONS[arg as SectionId];
-            if (!section?.page) return Alert.alert(section?.label ?? "Settings", "Distra for iOS doesn't have this page.");
+            if (!section?.page) return Alert.alert(section?.label ?? "设置", "iOS 版 Distra 暂无此页面。");
             void section.page().then(({ default: Page }) => openPageModal(section.label, Page));
             return;
         }

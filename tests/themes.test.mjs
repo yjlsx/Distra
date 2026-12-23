@@ -105,9 +105,9 @@ test("backgrounds are read from both formats", () => {
 });
 
 test("rejects things that aren't themes", () => {
-    assert.throws(() => describeTheme({ hello: "world" }), /Not a theme/);
-    assert.throws(() => describeTheme([]), /Not a theme/);
-    assert.throws(() => describeTheme({ spec: 2, semanticColors: {} }), /no name/);
+    assert.throws(() => describeTheme({ hello: "world" }), /主题格式无效/);
+    assert.throws(() => describeTheme([]), /主题格式无效/);
+    assert.throws(() => describeTheme({ spec: 2, semanticColors: {} }), /主题缺少名称/);
 });
 
 test("icon tokens a theme leaves unset follow its text colours", () => {

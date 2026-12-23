@@ -35,8 +35,8 @@ export function sendDebugInfo(channelId: string) {
 
 export function confirmSendDebugInfo(channelId: string) {
     Alert.alert(
-        "Send your debug info?",
-        "This posts your Distra version, Discord build, iOS version and the names of your enabled plugins in this chat.",
-        [{ text: "Cancel", style: "cancel" }, { text: "Send", onPress: () => sendDebugInfo(channelId) }],
+        "发送调试信息？",
+        "将在当前聊天中发送你的 Distra 版本、Discord 构建号、iOS 版本和已启用的插件名称。",
+        [{ text: "取消", style: "cancel" }, { text: "发送", onPress: () => sendDebugInfo(channelId) }],
     );
 }

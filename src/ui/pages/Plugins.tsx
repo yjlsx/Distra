@@ -13,7 +13,7 @@ import type { PluginFlavor, PluginRecord } from "@/plugins/types";
 import { confirm, prompt } from "@/ui/alerts";
 import { Stack, TableRow, TableRowGroup, TableRowTrailingText, TableSwitchRow, Text } from "@/ui/components";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
-import { coreDescriptions } from "@/ui/i18n/zh-Hans";
+import { pluginText, pluginWarnings } from "@/ui/i18n/zh-Hans";
 import { openPage } from "@/ui/settings";
 import { showToast } from "@/ui/toasts";
 
@@ -22,8 +22,9 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 export const authorsOf = (record: PluginRecord) =>
     record.manifest.authors?.map(author => typeof author === "string" ? author : author.name).join(", ");
 
-export const descriptionOf = (record: PluginRecord) =>
-    record.builtin?.core ? coreDescriptions[record.id] ?? record.manifest.description : record.manifest.description;
+export const nameOf = (record: PluginRecord) => pluginText[record.id]?.name ?? record.manifest.name;
+export const descriptionOf = (record: PluginRecord) => pluginText[record.id]?.description ?? record.manifest.description;
+export const warningOf = (warning?: string | null) => warning && (pluginWarnings[warning] ?? warning);
 
 function chooseFlavor(): Promise<PluginFlavor | "auto" | null> {
     return new Promise(resolve => {
@@ -45,7 +46,7 @@ async function promptInstall(advanced: boolean) {
 
     try {
         const record = await installPlugin(url, flavor === "auto" ? undefined : flavor);
-        showToast(`已安装 ${record.manifest.name}`, findAssetId("CheckmarkLargeIcon"));
+        showToast(`已安装 ${nameOf(record)}`, findAssetId("CheckmarkLargeIcon"));
     } catch (e) {
         Alert.alert("安装失败", errorToString(e));
     }
@@ -78,14 +79,14 @@ export function PluginDetails({ id }: { id: string }) {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <Stack spacing={4}>
-                    <Text variant="heading-lg/bold">{record.manifest.name}</Text>
+                    <Text variant="heading-lg/bold">{nameOf(record)}</Text>
                     {description ? <Text variant="text-md/medium" color="text-muted">{description}</Text> : null}
                     {authorsOf(record) ? <Text variant="text-sm/medium" color="text-muted">作者：{authorsOf(record)}</Text> : null}
                 </Stack>
 
                 {builtin?.warning ? (
                     <TableRowGroup title="已知问题">
-                        <TableRow label="社区插件列表中的提示" subLabel={builtin.warning} icon={<Icon name="ic_warning_24px" />} />
+                        <TableRow label="社区插件列表中的提示" subLabel={warningOf(builtin.warning)} icon={<Icon name="ic_warning_24px" />} />
                     </TableRowGroup>
                 ) : null}
                 {builtin?.status === "legacy" ? (
@@ -114,7 +115,7 @@ export function PluginDetails({ id }: { id: string }) {
                         onValueChange={(value: boolean) => run(async () => {
                             if (!record.builtin?.requiresRestart) return value ? enablePlugin(id) : disablePlugin(id);
                             const restart = await confirm({
-                                title: `重新加载以${value ? "启用" : "停用"} ${record.manifest.name}？`,
+                                title: `重新加载以${value ? "启用" : "停用"} ${nameOf(record)}？`,
                                 message: "此插件会修改当前已显示的 Discord 内容，只能通过重新加载来启用或停用。",
                                 confirmText: "重新加载",
                             });
@@ -134,12 +135,13 @@ export function PluginDetails({ id }: { id: string }) {
                             label="设置"
                             icon={<Icon name="SettingsIcon" />}
                             arrow
-                            onPress={() => openPage(record.manifest.name, () => <ErrorBoundary><Settings /></ErrorBoundary>, navigation)}
+                            onPress={() => openPage(nameOf(record), () => <ErrorBoundary><Settings /></ErrorBoundary>, navigation)}
                         />
                     )}
                 </TableRowGroup>
 
                 <TableRowGroup title="详情">
+                    {nameOf(record) !== record.manifest.name && <TableRow label="原名" subLabel={record.manifest.name} />}
                     <TableRow label="类型" icon={<Icon name="AppsIcon" />} trailing={<TableRowTrailingText text={flavors[record.flavor].label} />} />
                     {record.manifest.version ? (
                         <TableRow label="版本" icon={<Icon name="CircleInformationIcon" />} trailing={<TableRowTrailingText text={String(record.manifest.version)} />} />
@@ -188,7 +190,7 @@ export function PluginDetails({ id }: { id: string }) {
                         variant="danger"
                         disabled={busy}
                         onPress={async () => {
-                            if (!await confirm({ title: `卸载 ${record.manifest.name}？`, message: "插件设置也会被删除。", confirmText: "卸载", destructive: true })) return;
+                            if (!await confirm({ title: `卸载 ${nameOf(record)}？`, message: "插件设置也会被删除。", confirmText: "卸载", destructive: true })) return;
                             await run(() => uninstallPlugin(id));
                             navigation.goBack();
                         }}
@@ -233,7 +235,7 @@ export default function Plugins() {
                     ) : records.map(record => (
                         <TableRow
                             key={record.id}
-                            label={record.manifest.name}
+                            label={nameOf(record)}
                             subLabel={[
                                 record.error ? "启动失败" : record.enabled ? "已启用" : "已停用",
                                 flavors[record.flavor].label,
@@ -241,7 +243,7 @@ export default function Plugins() {
                             ].filter(Boolean).join(" · ")}
                             icon={<Icon name={record.error ? "ic_warning_24px" : "PuzzlePieceIcon"} />}
                             arrow
-                            onPress={() => openPage(record.manifest.name, () => <PluginDetails id={record.id} />, navigation)}
+                            onPress={() => openPage(nameOf(record), () => <PluginDetails id={record.id} />, navigation)}
                         />
                     ))}
                 </TableRowGroup>

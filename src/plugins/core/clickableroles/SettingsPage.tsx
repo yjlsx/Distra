@@ -13,25 +13,24 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Open the role sheet from">
+                <TableRowGroup title="打开身份组详情的方式">
                     <TableSwitchRow
-                        label="Roles in profiles"
-                        subLabel="Tap a role under a member's profile"
+                        label="个人资料中的身份组"
+                        subLabel="轻点成员个人资料中的身份组"
                         icon={<Icon name="UserIcon" />}
                         value={settings.profileRoles}
                         onValueChange={(value: boolean) => void (settings.profileRoles = value)}
                     />
                     <TableSwitchRow
-                        label="Role mentions"
-                        subLabel="Tap an @role in chat. Off: Discord's member list, as before"
+                        label="身份组提及"
+                        subLabel="轻点聊天中的 @身份组。关闭后将打开 Discord 的成员列表。"
                         icon={<Icon name="AtIcon" />}
                         value={settings.roleMentions}
                         onValueChange={(value: boolean) => void (settings.roleMentions = value)}
                     />
                 </TableRowGroup>
                 <Text variant="text-sm/medium" color="text-muted">
-                    The sheet shows the role's colour and id (tap either to copy) and the members your app has loaded
-                    who have it, online first. View all members asks Discord for the full list.
+                    详情页显示身份组颜色、ID 和已加载的成员，在线成员排在前面。轻点颜色或 ID 即可复制。选择“查看全部成员”可向 Discord 请求完整列表。
                 </Text>
             </Stack>
         </ScrollView>

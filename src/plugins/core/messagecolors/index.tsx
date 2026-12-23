@@ -57,7 +57,7 @@ function onTapLink(event: any) {
     const data = event?.data ?? event?.target ?? event;
     if (data?.action !== TAP_ACTION || typeof data.color !== "string") return false;
     clipboard.setString(data.color);
-    showToast(`Copied ${data.color}`, findAssetId("CopyIcon"));
+    showToast(`已复制 ${data.color}`, findAssetId("CopyIcon"));
     return true;
 }
 
@@ -66,28 +66,28 @@ function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRadioGroup title="Show colors as" value={settings.renderType} onChange={(value: RenderType) => void (settings.renderType = value)}>
-                    <TableRadioRow label="Colored text" subLabel="The code itself is drawn in its color" value="foreground" />
-                    <TableRadioRow label="Colored block" subLabel={`A ${BLOCK} in the color next to the code, readable on any background`} value="block" />
+                <TableRadioGroup title="颜色显示方式" value={settings.renderType} onChange={(value: RenderType) => void (settings.renderType = value)}>
+                    <TableRadioRow label="彩色文字" subLabel="将颜色代码本身显示为对应颜色" value="foreground" />
+                    <TableRadioRow label="色块" subLabel={`在代码旁显示对应颜色的 ${BLOCK}，适用于各种背景`} value="block" />
                 </TableRadioGroup>
                 {settings.renderType === "block" && (
-                    <TableRadioGroup title="Block position" value={settings.blockView} onChange={(value: BlockSide) => void (settings.blockView = value)}>
-                        <TableRadioRow label="Right side" value="right" />
-                        <TableRadioRow label="Left side" value="left" />
-                        <TableRadioRow label="Both sides" value="both" />
+                    <TableRadioGroup title="色块位置" value={settings.blockView} onChange={(value: BlockSide) => void (settings.blockView = value)}>
+                        <TableRadioRow label="右侧" value="right" />
+                        <TableRadioRow label="左侧" value="left" />
+                        <TableRadioRow label="两侧" value="both" />
                     </TableRadioGroup>
                 )}
-                <TableRowGroup title="Codes">
+                <TableRowGroup title="颜色代码">
                     <TableSwitchRow
-                        label="Short hex codes"
-                        subLabel="Also color 3-digit codes like #39f"
+                        label="简写十六进制颜色"
+                        subLabel="同时为 #39f 等三位颜色代码着色"
                         icon={<TableRow.Icon source={findAssetId("PaintPaletteIcon")} />}
                         value={settings.enableShortHexCodes}
                         onValueChange={(value: boolean) => void (settings.enableShortHexCodes = value)}
                     />
                 </TableRowGroup>
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Tap a colored code to copy its hex value (reopen a chat after enabling). Changes apply as messages redraw.
+                    轻点彩色代码可复制十六进制色值。启用后请重新打开聊天，更改会在消息刷新时生效。
                 </Text>
             </Stack>
         </ScrollView>

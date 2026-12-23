@@ -56,9 +56,9 @@ function ZonePicker({ userId }: { userId: string }) {
     return (
         <ActionSheet>
             <Stack spacing={12} style={{ paddingBottom: 16 }}>
-                <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>Time zone</Text>
+                <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>时区</Text>
                 <Text variant="text-sm/medium" color="text-muted" style={{ textAlign: "center" }}>{displayName(userId)}</Text>
-                <TextInput placeholder="Search (city, region or UTC+5:30)" onChange={(value: string) => setQuery(value)} isClearable autoCapitalize="none" autoCorrect={false} />
+                <TextInput placeholder="搜索城市、地区或 UTC+5:30 等偏移量" onChange={(value: string) => setQuery(value)} isClearable autoCapitalize="none" autoCorrect={false} />
                 <ScrollView style={{ maxHeight: 440 }} keyboardShouldPersistTaps="handled">
                     <Stack spacing={12}>
                         {!typed ? (
@@ -66,7 +66,7 @@ function ZonePicker({ userId }: { userId: string }) {
                                 {current ? <ZoneRow zone={current} selected onPress={hide} /> : null}
                                 {fromDatabase ? (
                                     <TableRow
-                                        label="From the timezone database"
+                                        label="来自时区数据库"
                                         subLabel={`${fromDatabase} · ${timeIn(fromDatabase)}`}
                                         icon={<Icon name="GlobeEarthIcon" />}
                                         trailing={!current ? <Icon name="CheckmarkLargeIcon" /> : undefined}
@@ -74,20 +74,20 @@ function ZonePicker({ userId }: { userId: string }) {
                                     />
                                 ) : null}
                                 {current !== device ? (
-                                    <TableRow label="Same as yours" subLabel={`${device} · ${timeIn(device)}`} icon={<Icon name="MobilePhoneIcon" />} onPress={() => pick(device)} />
+                                    <TableRow label="与你的时区相同" subLabel={`${device} · ${timeIn(device)}`} icon={<Icon name="MobilePhoneIcon" />} onPress={() => pick(device)} />
                                 ) : null}
                                 {current ? (
-                                    <TableRow label={fromDatabase ? "Use the database's time zone" : "Remove time zone"} icon={<Icon name="TrashIcon" />} variant="danger" onPress={() => pick(null)} />
+                                    <TableRow label={fromDatabase ? "使用数据库中的时区" : "移除时区"} icon={<Icon name="TrashIcon" />} variant="danger" onPress={() => pick(null)} />
                                 ) : null}
                             </TableRowGroup>
                         ) : null}
-                        <TableRowGroup title={typed ? "Results" : "All time zones"}>
+                        <TableRowGroup title={typed ? "搜索结果" : "全部时区"}>
                             {custom ? <ZoneRow zone={custom} onPress={() => pick(custom)} /> : null}
                             {results.map(zone => <ZoneRow key={zone} zone={zone} selected={zone === current} onPress={() => pick(zone)} />)}
-                            {!results.length && !custom ? <TableRow label="No matching time zone" /> : null}
+                            {!results.length && !custom ? <TableRow label="没有匹配的时区" /> : null}
                         </TableRowGroup>
                         {results.length >= MAX_RESULTS ? (
-                            <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>Search to see more</Text>
+                            <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>搜索以查看更多</Text>
                         ) : null}
                     </Stack>
                 </ScrollView>
@@ -98,7 +98,7 @@ function ZonePicker({ userId }: { userId: string }) {
 
 export function openZonePicker(userId: string) {
     const api = sheets();
-    if (!api?.openLazy) return showToast("Couldn't open the time zone picker");
+    if (!api?.openLazy) return showToast("无法打开时区选择器");
     api.openLazy(Promise.resolve({ default: ZonePicker }), "DistraTimezonePicker", { userId });
 }
 

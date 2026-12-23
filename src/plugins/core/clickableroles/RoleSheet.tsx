@@ -43,7 +43,7 @@ function coloursOf(role: any): string[] {
 
 function copy(text: string, what: string) {
     clipboard.setString(text);
-    showToast(`Copied ${what}`, findAssetId("CopyIcon"));
+    showToast(`已复制${what}`, findAssetId("CopyIcon"));
 }
 
 interface Member {
@@ -111,9 +111,9 @@ function RoleSheet({ guildId, roleId, channelId, showAll }: { guildId: string; r
     const listed = members.slice(0, MAX_LISTED);
 
     const flags = [
-        role?.hoist && "Shown separately",
-        role?.mentionable && "Mentionable",
-        role?.managed && "Managed by an integration",
+        role?.hoist && "单独显示",
+        role?.mentionable && "可提及",
+        role?.managed && "由集成管理",
     ].filter(Boolean).join(" · ");
 
     const viewAll = () => {
@@ -128,35 +128,35 @@ function RoleSheet({ guildId, roleId, channelId, showAll }: { guildId: string; r
                     <View style={{ alignItems: "center", gap: 4 }}>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                             {colours.length ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: colours[0] }} /> : null}
-                            <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{role?.name ?? "Unknown role"}</Text>
+                            <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>{role?.name ?? "未知身份组"}</Text>
                         </View>
                         {guild?.name ? <Text variant="text-sm/medium" color="text-muted">{guild.name}</Text> : null}
                         {flags ? <Text variant="text-xs/medium" color="text-muted">{flags}</Text> : null}
                     </View>
 
-                    <TableRowGroup title="Role">
+                    <TableRowGroup title="身份组">
                         <TableRow
-                            label="Colour"
-                            subLabel={colours.length > 1 ? "Gradient. Tap to copy" : colours.length ? "Tap to copy" : undefined}
+                            label="颜色"
+                            subLabel={colours.length > 1 ? "渐变色，轻点复制" : colours.length ? "轻点复制" : undefined}
                             icon={<Icon name="PaintPaletteIcon" />}
                             trailing={(
                                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                                     {colours.map(colour => <View key={colour} style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: colour }} />)}
-                                    <TableRowTrailingText text={colours.length ? colours.join(" → ") : "Default"} />
+                                    <TableRowTrailingText text={colours.length ? colours.join(" → ") : "默认"} />
                                 </View>
                             )}
-                            onPress={colours.length ? () => copy(colours.join(", "), colours.length > 1 ? "colours" : "colour") : undefined}
+                            onPress={colours.length ? () => copy(colours.join(", "), "颜色") : undefined}
                         />
                         <TableRow
-                            label="Role ID"
+                            label="身份组 ID"
                             subLabel={roleId}
                             icon={<Icon name="IdIcon" />}
                             trailing={<Icon name="CopyIcon" />}
-                            onPress={() => copy(roleId, "role ID")}
+                            onPress={() => copy(roleId, "身份组 ID")}
                         />
                     </TableRowGroup>
 
-                    <TableRowGroup title={`Members · ${members.length} loaded, ${online} online`}>
+                    <TableRowGroup title={`成员 · 已加载 ${members.length} 位，${online} 位在线`}>
                         {listed.map(member => (
                             <TableRow
                                 key={member.userId}
@@ -169,9 +169,9 @@ function RoleSheet({ guildId, roleId, channelId, showAll }: { guildId: string; r
                             />
                         ))}
                         {members.length > listed.length ? (
-                            <TableRow label={`${members.length - listed.length} more loaded`} icon={<Icon name="GroupIcon" />} />
+                            <TableRow label={`另有 ${members.length - listed.length} 位已加载的成员`} icon={<Icon name="GroupIcon" />} />
                         ) : null}
-                        <TableRow label="View all members" subLabel="Asks Discord for everyone with this role" icon={<Icon name="GroupIcon" />} arrow onPress={viewAll} />
+                        <TableRow label="查看全部成员" subLabel="向 Discord 获取此身份组的所有成员" icon={<Icon name="GroupIcon" />} arrow onPress={viewAll} />
                     </TableRowGroup>
                 </Stack>
             </ScrollView>

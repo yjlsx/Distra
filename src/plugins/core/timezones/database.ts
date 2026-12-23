@@ -37,7 +37,7 @@ async function fetchList(): Promise<boolean> {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
     });
-    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timed out")), TIMEOUT));
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("请求超时")), TIMEOUT));
     try {
         const json: Record<string, { timezone?: string | null }> = await Promise.race([request, timeout]);
         const zones: Record<string, string> = {};

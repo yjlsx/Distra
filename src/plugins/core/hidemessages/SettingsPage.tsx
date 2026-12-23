@@ -24,10 +24,10 @@ const newerFirst = (a: string, b: string) => b.length - a.length || (b > a ? 1 :
 
 function channelName(channelId: string) {
     const channel = ChannelStore?.getChannel?.(channelId);
-    if (!channel) return "Unknown channel";
+    if (!channel) return "未知频道";
     if (channel.name) return `#${channel.name}`;
     const users = (channel.recipients ?? []).map((id: string) => UserStore?.getUser?.(id)).filter(Boolean);
-    return users.length ? users.map((user: any) => user.globalName ?? user.username).join(", ") : "Direct message";
+    return users.length ? users.map((user: any) => user.globalName ?? user.username).join(", ") : "私信";
 }
 
 function authorOf(channelId: string, id: string) {
@@ -47,41 +47,41 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Hidden messages">
+                <TableRowGroup title="隐藏的消息">
                     <TableSwitchRow
-                        label="Remember hidden messages"
-                        subLabel={settings.remember ? "Kept on this device, per account, across restarts" : "Hidden until the app restarts"}
+                        label="记住隐藏的消息"
+                        subLabel={settings.remember ? "在本机按账号保存，重启后仍有效" : "仅隐藏到应用重启前"}
                         icon={<Icon name="DownloadIcon" />}
                         value={settings.remember}
                         onValueChange={(value: boolean) => setRemember(value)}
                     />
                     <TableRow
-                        label={settings.remember ? "Stored" : "Hidden this session"}
+                        label={settings.remember ? "已保存" : "本次启动后隐藏的消息"}
                         icon={<Icon name="EyeSlashIcon" />}
-                        trailing={<TableRowTrailingText text={`${list.length} message${list.length === 1 ? "" : "s"}`} />}
+                        trailing={<TableRowTrailingText text={`${list.length} 条消息`} />}
                     />
                     <TableRow
-                        label="Clear hidden messages"
+                        label="清空隐藏列表"
                         icon={<Icon name="TrashIcon" />}
                         variant="danger"
                         disabled={!list.length}
                         onPress={async () => {
                             if (!list.length) return;
-                            if (!await confirm({ title: "Clear hidden messages?", message: "Every message you hid on this account shows again.", confirmText: "Clear", destructive: true })) return;
+                            if (!await confirm({ title: "清空隐藏列表？", message: "该账号隐藏的所有消息都将重新显示。", confirmText: "清空", destructive: true })) return;
                             redrawMessageList(clearHidden());
-                            showToast("Hidden messages cleared", findAssetId("CheckmarkLargeIcon"));
+                            showToast("已清空隐藏列表", findAssetId("CheckmarkLargeIcon"));
                         }}
                     />
                 </TableRowGroup>
 
                 {newest.length ? (
-                    <TableRowGroup title={list.length > LIST_LIMIT ? `Newest ${LIST_LIMIT}` : "Tap to show again"}>
+                    <TableRowGroup title={list.length > LIST_LIMIT ? `最近 ${LIST_LIMIT} 条` : "轻点以重新显示"}>
                         {newest.map(({ id, channelId }) => {
                             const author = authorOf(channelId, id);
                             return (
                                 <TableRow
                                     key={id}
-                                    label={author ? `${author} in ${channelName(channelId)}` : channelName(channelId)}
+                                    label={author ? `${author} · ${channelName(channelId)}` : channelName(channelId)}
                                     subLabel={sentAt(id).toLocaleString()}
                                     icon={<Icon name="EyeIcon" />}
                                     onPress={() => showMessage(id, channelId)}
@@ -92,8 +92,7 @@ export default function SettingsPage() {
                 ) : null}
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Hold a message and choose Hide Message. Hidden messages are only hidden on this device: everyone
-                    else still sees them. Tap a hidden message, or hold it and choose Show Message, to bring it back.
+                    长按消息并选择“隐藏消息”。仅在本机隐藏，其他人仍能看到。轻点隐藏的消息，或长按选择“显示消息”即可恢复。
                 </Text>
             </Stack>
         </ScrollView>

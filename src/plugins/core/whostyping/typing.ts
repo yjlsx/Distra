@@ -58,7 +58,7 @@ export function displayName(userId: string, guildId?: string | null): string {
         || user?.globalName
         || user?.global_name
         || user?.username
-        || "Someone";
+        || "有人";
 }
 
 const toColor = (value: unknown): string | undefined => {

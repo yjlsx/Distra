@@ -19,17 +19,17 @@ const NITRO_ICON = "2ba85e8026a8614b640c2837bcdfe21b";
 
 // [public flag bit, name, icon] (from Vencord's ShowBadgesInChat).
 const FLAG_BADGES: readonly [number, string, string][] = [
-    [0, "Discord Staff", "5e74e9b61934fc1f67c65515d1f7e60d"],
-    [1, "Partnered Server Owner", "3f9748e53446a137a052f3454e2de41e"],
-    [2, "HypeSquad Events", "bf01d1073931f921909045f3a39fd264"],
-    [6, "HypeSquad Bravery", "8a88d63823d8a71cd5e390baa45efa02"],
-    [7, "HypeSquad Brilliance", "011940fd013da3f7fb926e4a1cd2e618"],
-    [8, "HypeSquad Balance", "3aa41de486fa12454c3761e8e223442e"],
-    [3, "Discord Bug Hunter", "2717692c7dca7289b35297368a940dd0"],
-    [14, "Discord Bug Hunter", "848f79194d4be5ff5f81505cbd0ce1e6"],
-    [17, "Early Verified Bot Developer", "6df5892e0f35b051f8b61eace34f4967"],
-    [9, "Early Supporter", "7060786766c9c840eb3019e725d2b358"],
-    [18, "Moderator Programs Alumni", "fee1624003e2fee35cb398e125dc479b"],
+    [0, "Discord 员工", "5e74e9b61934fc1f67c65515d1f7e60d"],
+    [1, "合作伙伴服务器所有者", "3f9748e53446a137a052f3454e2de41e"],
+    [2, "HypeSquad 活动", "bf01d1073931f921909045f3a39fd264"],
+    [6, "HypeSquad 勇气", "8a88d63823d8a71cd5e390baa45efa02"],
+    [7, "HypeSquad 智慧", "011940fd013da3f7fb926e4a1cd2e618"],
+    [8, "HypeSquad 平衡", "3aa41de486fa12454c3761e8e223442e"],
+    [3, "Discord 漏洞猎人", "2717692c7dca7289b35297368a940dd0"],
+    [14, "Discord 漏洞猎人二级", "848f79194d4be5ff5f81505cbd0ce1e6"],
+    [17, "早期认证机器人开发者", "6df5892e0f35b051f8b61eace34f4967"],
+    [9, "早期支持者", "7060786766c9c840eb3019e725d2b358"],
+    [18, "前版主计划成员", "fee1624003e2fee35cb398e125dc479b"],
 ];
 
 const isNitroBadge = (badge: any) => badge?.id === "premium" || /^premium_tenure/.test(badge?.id ?? "");
@@ -55,7 +55,7 @@ function nitroBadges(userId: string, user: any): ChatBadge[] {
 function globalBadges(userId: string): ChatBadge[] {
     const list = (globalThis as any).distraGlobalBadges?.badgesFor?.(userId);
     if (!Array.isArray(list)) return [];
-    return list.filter(badge => typeof badge?.badge === "string").map(badge => ({ label: badge.tooltip ?? badge.mod ?? "Badge", url: badge.badge }));
+    return list.filter(badge => typeof badge?.badge === "string").map(badge => ({ label: badge.tooltip ?? badge.mod ?? "徽章", url: badge.badge }));
 }
 
 function fakeBadges(userId: string): ChatBadge[] {

@@ -11,9 +11,9 @@ const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(
 type Flag = { [K in keyof WhosTypingSettings]: WhosTypingSettings[K] extends boolean ? K : never }[keyof WhosTypingSettings];
 
 const MODES: Array<{ value: IndicatorMode; label: string }> = [
-    { value: "both", label: "Avatars and dots" },
-    { value: "dots", label: "Animated dots" },
-    { value: "avatars", label: "Avatars" },
+    { value: "both", label: "头像和圆点" },
+    { value: "dots", label: "动态圆点" },
+    { value: "avatars", label: "头像" },
 ];
 
 export default function SettingsPage() {
@@ -26,30 +26,30 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Typing indicators">
-                    <Switch label="Server channels" subLabel="A badge on channels in a server's channel list" field="serverChannels" icon="ChannelListIcon" />
-                    <Switch label="Direct messages" subLabel="Shows who is typing in place of the last message" field="dmList" icon="ChatIcon" />
+                <TableRowGroup title="输入提示">
+                    <Switch label="服务器频道" subLabel="在服务器的频道列表中显示标记" field="serverChannels" icon="ChannelListIcon" />
+                    <Switch label="私信" subLabel="在最后一条消息的位置显示谁正在输入" field="dmList" icon="ChatIcon" />
                     <TableRow
-                        label="Indicator"
+                        label="提示样式"
                         icon={<Icon name="ChatDotsIcon" />}
                         trailing={<TableRowTrailingText text={mode.label} />}
                         onPress={() => void (settings.indicatorMode = MODES[(MODES.indexOf(mode) + 1) % MODES.length].value)}
                     />
-                    <Switch label="Include current channel" field="includeCurrentChannel" icon="EyeIcon" />
-                    <Switch label="Include muted channels" field="includeMutedChannels" icon="BellSlashIcon" />
-                    <Switch label="Include ignored users" field="includeIgnoredUsers" icon="EyeSlashIcon" />
-                    <Switch label="Include blocked users" field="includeBlockedUsers" icon="DenyIcon" />
+                    <Switch label="包含当前频道" field="includeCurrentChannel" icon="EyeIcon" />
+                    <Switch label="包含已静音的频道" field="includeMutedChannels" icon="BellSlashIcon" />
+                    <Switch label="包含已忽略的用户" field="includeIgnoredUsers" icon="EyeSlashIcon" />
+                    <Switch label="包含已屏蔽的用户" field="includeBlockedUsers" icon="DenyIcon" />
                 </TableRowGroup>
 
-                <TableRowGroup title="Typing line above the chat box">
-                    <Switch label="Show avatars" field="showAvatars" icon="UserIcon" />
-                    <Switch label="Role colours" subLabel="Colour names with their role colour" field="showRoleColors" icon="PaintPaletteIcon" />
-                    <Switch label="Tap a name to open the profile" field="tappableNames" icon="FriendsIcon" />
-                    <Switch label="Better text for many people" subLabel={'"A, B and 3 others are typing..." instead of "Several people are typing..."'} field="alternativeFormatting" icon="TextIcon" />
+                <TableRowGroup title="输入框上方的提示行">
+                    <Switch label="显示头像" field="showAvatars" icon="UserIcon" />
+                    <Switch label="身份组颜色" subLabel="用身份组颜色显示名字" field="showRoleColors" icon="PaintPaletteIcon" />
+                    <Switch label="轻点名字打开个人资料" field="tappableNames" icon="FriendsIcon" />
+                    <Switch label="显示多人输入详情" subLabel={'多人输入时显示“A、B 和其他 3 人正在输入……”'} field="alternativeFormatting" icon="TextIcon" />
                 </TableRowGroup>
 
                 <Text variant="text-xs/medium" color="text-muted" style={{ textAlign: "center" }}>
-                    Changes apply as lists re-render, or the next time someone starts typing.
+                    更改会在列表刷新或下次有人开始输入时生效。
                 </Text>
             </Stack>
         </ScrollView>

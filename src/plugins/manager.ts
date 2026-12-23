@@ -75,14 +75,14 @@ export async function detectFlavor(url: string): Promise<PluginFlavor> {
 
 async function fetchAndStore(id: string, flavor: PluginFlavor, previous?: PluginRecord) {
     const { manifest, code } = await flavors[flavor].fetch(id, previous);
-    if (code === undefined && !previous) throw new Error("Plugin code could not be downloaded");
+    if (code === undefined && !previous) throw new Error("无法下载插件代码");
     if (code !== undefined) await writeFile(codePath(id), code);
     return manifest;
 }
 
 export async function installPlugin(url: string, flavor?: PluginFlavor, enable = true) {
     const id = normalizeUrl(url);
-    if (plugins[id]) throw new Error("This plugin is already installed");
+    if (plugins[id]) throw new Error("此插件已安装");
 
     flavor ??= await detectFlavor(id);
     const manifest = await fetchAndStore(id, flavor);
@@ -95,7 +95,7 @@ export async function installPlugin(url: string, flavor?: PluginFlavor, enable =
 
 export async function updatePlugin(id: string) {
     const record = plugins[id];
-    if (!record) throw new Error(`Unknown plugin ${id}`);
+    if (!record) throw new Error(`未知插件 ${id}`);
     record.manifest = await fetchAndStore(id, record.flavor, record);
 }
 
@@ -179,7 +179,7 @@ export async function disablePlugin(id: string) {
 }
 
 export async function uninstallPlugin(id: string) {
-    if (!plugins[id]) throw new Error("Built-in plugins can't be uninstalled; disable them instead");
+    if (!plugins[id]) throw new Error("内置插件只能停用");
     await stopPlugin(id);
     delete plugins[id];
     await removeFile(codePath(id)).catch(() => { });

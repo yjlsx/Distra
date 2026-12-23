@@ -54,7 +54,7 @@ static NSDictionary *DSTIconPackIndex(NSString *packId, NSString **error) {
         if ([candidate[@"id"] isEqualToString:packId]) pack = candidate;
     }
     if (!pack) {
-        *error = [NSString stringWithFormat:@"Icon pack %@ not found", packId];
+        *error = [NSString stringWithFormat:@"找不到图标包 %@", packId];
         return nil;
     }
 
@@ -123,10 +123,10 @@ static NSDictionary<NSString *, DSTHandler> *DSTHandlers(void) {
                 NSURL *remote = [source isKindOfClass:NSString.class] ? [NSURL URLWithString:source] : nil;
                 NSURL *url = DSTResolvePath(DSTArg(args, 1), &error);
                 if (!url) return done(nil, error.localizedDescription);
-                if (!remote || !([remote.scheme isEqualToString:@"https"] || [remote.scheme isEqualToString:@"http"])) return done(nil, @"Expected an http(s) URL");
+                if (!remote || !([remote.scheme isEqualToString:@"https"] || [remote.scheme isEqualToString:@"http"])) return done(nil, @"请输入 HTTP 或 HTTPS 链接");
                 [[NSURLSession.sharedSession downloadTaskWithURL:remote completionHandler:^(NSURL *location, NSURLResponse *response, NSError *downloadError) {
                     NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
-                    if (downloadError || !location) return done(nil, downloadError.localizedDescription ?: @"Download failed");
+                    if (downloadError || !location) return done(nil, downloadError.localizedDescription ?: @"下载失败");
                     if (status >= 400) return done(nil, [NSString stringWithFormat:@"HTTP %ld", (long)status]);
                     NSError *moveError;
                     NSFileManager *files = NSFileManager.defaultManager;
@@ -224,7 +224,7 @@ static NSDictionary<NSString *, DSTHandler> *DSTHandlers(void) {
             @"builtins.code": ^(NSArray *args, DSTDone done) {
                 NSString *pluginId = DSTArg(args, 0);
                 NSString *code = [pluginId isKindOfClass:NSString.class] ? DSTBuiltinCode(pluginId) : nil;
-                done(code, code ? nil : [NSString stringWithFormat:@"No built-in plugin %@", pluginId]);
+                done(code, code ? nil : [NSString stringWithFormat:@"找不到内置插件 %@", pluginId]);
             },
 
             // Icon packs
@@ -301,7 +301,7 @@ static NSDictionary<NSString *, DSTHandler> *DSTHandlers(void) {
                 NSString *error;
                 NSString *packId = DSTArg(args, 0);
                 NSDictionary *index = [packId isKindOfClass:NSString.class] ? DSTIconPackIndex(packId, &error) : nil;
-                done(index, index ? nil : error ?: @"Invalid icon pack id");
+                done(index, index ? nil : error ?: @"图标包 ID 无效");
             },
 
             // App icon (UIKit, so on the main thread)

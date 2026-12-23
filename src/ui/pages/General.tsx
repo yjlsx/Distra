@@ -21,6 +21,11 @@ async function reloadWithConfirm(reason: string) {
     if (await confirm({ title: "重新加载 Discord？", message: reason, confirmText: "重新加载" })) reloadApp();
 }
 
+const rollbackReasons: Record<string, string> = {
+    "crash-on-boot": "启动时崩溃",
+    "crash-loop": "连续启动失败",
+};
+
 function installTypeLabel(): string {
     if (loader.installType === "livecontainer") return "LiveContainer";
     if (loader.installType === "jailbreak" || loader.jailbroken) return "越狱插件";
@@ -110,16 +115,16 @@ export default function General() {
                     <TableRowGroup title="更新">
                         <TableSwitchRow
                             label="使用上游 OTA 更新"
-                            subLabel="开启后会加载已缓存的更新并自动获取官方脚本，界面可能切回英文。中文版请从 GitHub 下载新版。"
+                            subLabel="开启后会加载已缓存的更新并自动获取官方脚本，界面可能切回英文。中文版请从 GitHub Actions 下载新版。"
                             icon={<Icon name="DownloadIcon" />}
                             value={otaEnabled}
                             onValueChange={(enabled: boolean) => void (loaderConfig.ota = { channel, ...loaderConfig.ota, enabled })}
                         />
                         <TableRow
                             label="更新频道"
-                            subLabel="点击在稳定版和 Beta 主分支构建之间切换。"
+                            subLabel="点击在稳定版和测试版（主分支构建）之间切换。"
                             icon={<Icon name="BeakerIcon" />}
-                            trailing={<TableRowTrailingText text={channel === "beta" ? "Beta" : "稳定版"} />}
+                            trailing={<TableRowTrailingText text={channel === "beta" ? "测试版" : "稳定版"} />}
                             onPress={() => {
                                 const next = channel === "beta" ? "stable" : "beta";
                                 loaderConfig.ota = { enabled: otaEnabled, ...loaderConfig.ota, channel: next };
@@ -143,7 +148,7 @@ export default function General() {
                         {otaStatus.lastRollback && (
                             <TableRow
                                 label={`已回滚 ${otaStatus.lastRollback.version}`}
-                                subLabel={`原因：${otaStatus.lastRollback.reason}。正在使用上一个可用脚本包。`}
+                                subLabel={`原因：${rollbackReasons[otaStatus.lastRollback.reason] ?? otaStatus.lastRollback.reason}。正在使用上一个可用脚本包。`}
                                 icon={<Icon name="WarningIcon" />}
                             />
                         )}

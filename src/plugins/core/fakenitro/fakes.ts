@@ -120,7 +120,7 @@ export function analyze(text: string, options: Options, lookup: Lookup): Analysi
         seenStickers.add(found.id);
         const known = lookup.sticker(found.id);
         const label = found.label?.trim();
-        const name = known?.name ?? queryParam(found.query, "name") ?? (label && label !== found.id ? label : undefined) ?? "Sticker";
+        const name = known?.name ?? queryParam(found.query, "name") ?? (label && label !== found.id ? label : undefined) ?? "贴纸";
         let format: number = known?.format_type ?? StickerFormat.PNG;
         if (found.ext === "gif") format = StickerFormat.GIF;
         else if (known?.format_type == null && lookup.embedAnimated(found.kind, found.id)) format = StickerFormat.APNG;

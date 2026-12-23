@@ -8,6 +8,7 @@ import { addFromLibrary, LIBRARY, type LibraryTheme, selectTheme, themeState } f
 import { describeTheme } from "@/lib/themes/parser";
 import { errorToString } from "@/lib/utils";
 import { Stack, TableRow, TableRowGroup, Text, TextInput } from "@/ui/components";
+import { themeText } from "@/ui/i18n/zh-Hans";
 import { findAssetId } from "@/lib/assets";
 import { showToast } from "@/ui/toasts";
 
@@ -18,11 +19,13 @@ const libraryId = (entry: LibraryTheme) => `library:${entry.id}`;
 
 const entries = LIBRARY.map(entry => {
     try {
-        return { entry, info: describeTheme(entry.manifest) };
+        const original = describeTheme(entry.manifest);
+        const info = { ...original, ...themeText[libraryId(entry)] };
+        return { entry, info, original };
     } catch {
         return null;
     }
-}).filter(Boolean) as { entry: LibraryTheme; info: ReturnType<typeof describeTheme> }[];
+}).filter(item => item !== null);
 
 function apply(entry: LibraryTheme, name: string) {
     try {
@@ -47,8 +50,8 @@ export default function ThemeLibrary() {
     useProxy(themeState);
     const [query, setQuery] = useState("");
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const visible = entries.filter(({ entry, info }) => {
-        const haystack = `${info.name} ${info.description ?? ""} ${entry.author} ${info.format}`.toLowerCase();
+    const visible = entries.filter(({ entry, info, original }) => {
+        const haystack = [info.name, info.description, original.name, original.description, entry.author, info.format].join(" ").toLowerCase();
         return words.every(word => haystack.includes(word));
     });
 

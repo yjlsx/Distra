@@ -3,8 +3,8 @@ import { withTimeout } from "@/lib/utils";
 /** Fetches text without caching, failing on non-2xx responses and after `timeout` ms. */
 export async function fetchText(url: string, timeout = 15000): Promise<string> {
     // RN's fetch polyfill honors `cache: "no-store"` (cache-busting query), its typings just omit it.
-    const response = await withTimeout(fetch(url, { cache: "no-store" } as RequestInit), timeout, `Timed out fetching ${url}`);
-    if (!response.ok) throw new Error(`${response.status} ${response.statusText || "error"} fetching ${url}`);
+    const response = await withTimeout(fetch(url, { cache: "no-store" } as RequestInit), timeout, `请求 ${url} 超时`);
+    if (!response.ok) throw new Error(`获取 ${url} 失败（HTTP ${response.status} ${response.statusText || "请求错误"}）`);
     return response.text();
 }
 

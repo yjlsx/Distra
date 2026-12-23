@@ -112,27 +112,27 @@ function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Hide">
-                    <Switch label="Gift button" field="gift" icon="GiftIcon" />
-                    <Switch label="App launcher" field="appLauncher" icon="AppsIcon" />
-                    <Switch label="Voice message button" field="voiceMessage" icon="MicrophoneIcon" />
-                    <Switch label="Thread button" field="thread" icon="ThreadIcon" />
+                <TableRowGroup title="隐藏">
+                    <Switch label="礼物按钮" field="gift" icon="GiftIcon" />
+                    <Switch label="应用启动器" field="appLauncher" icon="AppsIcon" />
+                    <Switch label="语音消息按钮" field="voiceMessage" icon="MicrophoneIcon" />
+                    <Switch label="子区按钮" field="thread" icon="ThreadIcon" />
                 </TableRowGroup>
-                <TableRowGroup title="Chat bar">
+                <TableRowGroup title="聊天栏">
                     <TableSwitchRow
-                        label="Swipe to collapse"
-                        subLabel="Swipe the buttons beside the text field away to give it room. Swipe left from the right side, or tap the arrow, to bring them back."
+                        label="滑动收起"
+                        subLabel="滑动收起输入框旁的按钮，腾出更多输入空间。从右侧向左滑动或轻点箭头即可恢复。"
                         icon={<TableRow.Icon source={findAssetId("ArrowsLeftRightIcon") ?? findAssetId("ChevronSmallRightIcon")} />}
                         value={settings.swipeCollapse}
                         onValueChange={(value: boolean) => void (settings.swipeCollapse = value)}
                     />
                 </TableRowGroup>
-                <TableRowGroup title="Calls">
-                    <Switch label="Voice call on profiles" field="profileVoice" icon="PhoneCallIcon" />
-                    <Switch label="Video call on profiles" field="profileVideo" icon="VideoIcon" />
-                    <Switch label="Voice call in DM header" field="dmVoice" icon="PhoneCallIcon" />
-                    <Switch label="Video call in DM header" field="dmVideo" icon="VideoIcon" />
-                    <Switch label="Camera button in voice panel" field="voicePanelVideo" icon="VideoIcon" />
+                <TableRowGroup title="通话">
+                    <Switch label="个人资料中的语音通话" field="profileVoice" icon="PhoneCallIcon" />
+                    <Switch label="个人资料中的视频通话" field="profileVideo" icon="VideoIcon" />
+                    <Switch label="私信标题栏中的语音通话" field="dmVoice" icon="PhoneCallIcon" />
+                    <Switch label="私信标题栏中的视频通话" field="dmVideo" icon="VideoIcon" />
+                    <Switch label="语音面板中的摄像头按钮" field="voicePanelVideo" icon="VideoIcon" />
                 </TableRowGroup>
             </Stack>
         </ScrollView>

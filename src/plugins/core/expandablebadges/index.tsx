@@ -43,7 +43,7 @@ function useExpanded(): [boolean, (expanded: boolean) => void] {
 
 function Toggle({ expanded, hidden, style, onPress }: { expanded: boolean; hidden: number; style: any; onPress: () => void }) {
     const color = resolveSemanticColor(semanticColors.TEXT_DEFAULT);
-    const label = expanded ? "Show fewer badges" : `Show ${hidden} more badge${hidden === 1 ? "" : "s"}`;
+    const label = expanded ? "收起徽章" : `再显示 ${hidden} 个徽章`;
     return (
         <Pressable
             onPress={onPress}

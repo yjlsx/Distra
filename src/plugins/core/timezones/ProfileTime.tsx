@@ -40,14 +40,14 @@ export default function ProfileTime({ userId }: { userId: string }) {
 
     const now = new Date();
     const same = resolved.zone === systemZone();
-    const detail = same ? "Same time as you" : longTimeIn(resolved.zone, now);
+    const detail = same ? "与你的时间相同" : longTimeIn(resolved.zone, now);
     const tint = resolveSemanticColor(semanticColors.TEXT_MUTED);
 
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Local time ${timeIn(resolved.zone, now)}. ${detail}`}
-            accessibilityHint="Change time zone"
+            accessibilityLabel={`当地时间 ${timeIn(resolved.zone, now)}。${detail}`}
+            accessibilityHint="更改时区"
             onPress={() => openZonePickerFromSheet(userId)}
             style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
         >

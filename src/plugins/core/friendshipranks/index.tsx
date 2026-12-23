@@ -29,7 +29,7 @@ function badgeFor(userId: string | undefined) {
     const days = daysSince(since);
     const rank = rankFor(days);
     if (!rank) return undefined;
-    return { id: `${PREFIX}${rank.id}`, description: `${rank.title} · friends for ${formatDuration(days)}`, icon: rank.icon };
+    return { id: `${PREFIX}${rank.id}`, description: `${rank.title} · 成为好友已有 ${formatDuration(days)}`, icon: rank.icon };
 }
 
 export default definePlugin({

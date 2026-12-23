@@ -23,7 +23,7 @@ const dispatcher = () => findByProps("_interceptors", "dispatch");
 const currentUser = () => findByStoreName("UserStore")?.getCurrentUser?.();
 
 const codesOf = (badges: FakeBadge[]) => badges.map(badge => badge.code).join("");
-const timeout = (ms: number) => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timed out")), ms));
+const timeout = (ms: number) => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("请求超时")), ms));
 
 /** Your own About Me, straight from Discord (the profile store may not have it loaded). */
 async function fetchBio(userId: string): Promise<string> {
@@ -51,7 +51,7 @@ export default function SettingsPage() {
     useEffect(() => {
         if (!user?.id) return;
         fetchBio(user.id).then(setBio, e => {
-            logger.error("Couldn't load your profile", e);
+            logger.error("无法加载你的个人资料", e);
             setLoadError(true);
         });
     }, [user?.id]);
@@ -61,7 +61,7 @@ export default function SettingsPage() {
             <View style={{ padding: 24, alignItems: "center", gap: 12 }}>
                 {loadError ? null : <ActivityIndicator />}
                 <Text variant="text-md/medium" color={loadError ? "text-danger" : "text-muted"}>
-                    {loadError ? "Couldn't load your profile. Reopen this page to try again." : "Loading your profile..."}
+                    {loadError ? "无法加载你的个人资料，请重新打开本页重试。" : "正在加载你的个人资料……"}
                 </Text>
             </View>
         );
@@ -87,10 +87,10 @@ export default function SettingsPage() {
     const badgeActions = (badge: FakeBadge) => {
         const index = selected.indexOf(badge);
         Alert.alert(badge.name, undefined, [
-            ...(index > 0 ? [{ text: "Move left", onPress: () => move(badge, -1) }] : []),
-            ...(index < selected.length - 1 ? [{ text: "Move right", onPress: () => move(badge, 1) }] : []),
-            { text: "Remove", style: "destructive" as const, onPress: () => toggle(badge) },
-            { text: "Cancel", style: "cancel" as const },
+            ...(index > 0 ? [{ text: "左移", onPress: () => move(badge, -1) }] : []),
+            ...(index < selected.length - 1 ? [{ text: "右移", onPress: () => move(badge, 1) }] : []),
+            { text: "移除", style: "destructive" as const, onPress: () => toggle(badge) },
+            { text: "取消", style: "cancel" as const },
         ]);
     };
 
@@ -101,10 +101,10 @@ export default function SettingsPage() {
             dispatcher()?.dispatch?.({ type: "USER_PROFILE_UPDATE_SUCCESS", userId: user.id, ...body });
             setBio(body?.bio ?? newBio);
             setDraft(null);
-            showToast(selected.length ? `Saved ${selected.length} fake badge${selected.length === 1 ? "" : "s"} to your profile` : "Removed your fake badges");
+            showToast(selected.length ? `已将 ${selected.length} 个模拟徽章保存到个人资料` : "已移除你的模拟徽章");
         } catch (e) {
             logger.error("Failed to save badges", e);
-            Alert.alert("Couldn't save your badges", "Discord rejected the profile update.");
+            Alert.alert("无法保存徽章", "Discord 拒绝了本次个人资料更新。");
         } finally {
             setSaving(false);
         }
@@ -113,9 +113,9 @@ export default function SettingsPage() {
     const confirmSave = () => {
         if (!losesEmoji) return void save();
         Alert.alert(
-            "Your custom emoji will turn into text",
-            "Your About Me has custom emoji, and without Nitro Discord turns them into plain :name: text whenever an About Me is saved, from any app. Save anyway?",
-            [{ text: "Cancel", style: "cancel" }, { text: "Save anyway", onPress: () => void save() }],
+            "自定义表情将变成文字",
+            "你的“关于我”中包含自定义表情。没有 Nitro 时，在任意应用保存“关于我”都会让 Discord 将表情转为 :名称: 形式的纯文本。仍要保存吗？",
+            [{ text: "取消", style: "cancel" }, { text: "仍要保存", onPress: () => void save() }],
         );
     };
 
@@ -123,24 +123,23 @@ export default function SettingsPage() {
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <Text variant="text-sm/medium" color="text-muted">
-                    Pick badges for your profile. They're stored invisibly in your About Me, so anyone using Distra with
-                    this plugin (on iOS or desktop) sees them too, always labelled as fake.
+                    为个人资料选择徽章。徽章会以隐藏形式存入“关于我”。在 iOS 或桌面版 Distra 中启用此插件的用户也能看到它们，并且会看到模拟标记。
                 </Text>
 
-                <TableRowGroup title="Preview">
+                <TableRowGroup title="预览">
                     <View style={{ padding: 16, gap: 10 }}>
                         {selected.length ? (
                             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                                 {selected.map(badge => (
-                                    <Pressable key={badge.code} onPress={() => badgeActions(badge)} accessibilityRole="button" accessibilityLabel={`${badge.name}, tap to move or remove`}>
+                                    <Pressable key={badge.code} onPress={() => badgeActions(badge)} accessibilityRole="button" accessibilityLabel={`${badge.name}，轻点以移动或移除`}>
                                         <Badge badge={badge} />
                                     </Pressable>
                                 ))}
                             </View>
                         ) : (
-                            <Text variant="text-sm/medium" color="text-muted">No badges selected. Tap badges below to add them.</Text>
+                            <Text variant="text-sm/medium" color="text-muted">尚未选择徽章。轻点下方的徽章即可添加。</Text>
                         )}
-                        {selected.length > 1 ? <Text variant="text-xs/medium" color="text-muted">Tap a badge here to move or remove it.</Text> : null}
+                        {selected.length > 1 ? <Text variant="text-xs/medium" color="text-muted">轻点这里的徽章即可移动或移除。</Text> : null}
                     </View>
                 </TableRowGroup>
 
@@ -168,27 +167,27 @@ export default function SettingsPage() {
 
                 {losesEmoji ? (
                     <Text variant="text-sm/medium" color="text-warning">
-                        Your About Me has custom emoji. Without Nitro, Discord turns them into plain :name: text when an About Me is saved, so saving here will do that.
+                        你的“关于我”中包含自定义表情。没有 Nitro 时，保存后 Discord 会将表情转为 :名称: 形式的纯文本。
                     </Text>
                 ) : null}
                 {tooLong ? (
                     <Text variant="text-sm/medium" color="text-danger">
-                        Your About Me doesn't have room for this many badges. Remove some badges or shorten your About Me.
+                        “关于我”剩余空间不足，请移除部分徽章或缩短简介。
                     </Text>
                 ) : null}
 
                 <Stack spacing={12}>
                     <Text variant="text-sm/medium" color={tooLong ? "text-danger" : "text-muted"}>
-                        About Me: {newBio.length} of {BIO_MAX_LENGTH} characters used, {badgeChars} by badges.{dirty ? " Unsaved changes." : ""}
+                        关于我：已用 {newBio.length} / {BIO_MAX_LENGTH} 个字符，其中徽章占用 {badgeChars} 个。{dirty ? "有未保存的更改。" : ""}
                     </Text>
                     <Button
-                        text={saving ? "Saving..." : "Save to profile"}
+                        text={saving ? "正在保存……" : "保存到个人资料"}
                         variant="primary"
                         size="lg"
                         disabled={!dirty || tooLong || saving}
                         onPress={confirmSave}
                     />
-                    {dirty ? <Button text="Undo changes" variant="secondary" size="lg" onPress={() => setDraft(null)} /> : null}
+                    {dirty ? <Button text="撤销更改" variant="secondary" size="lg" onPress={() => setDraft(null)} /> : null}
                 </Stack>
             </Stack>
         </ScrollView>

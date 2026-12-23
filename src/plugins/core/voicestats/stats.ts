@@ -189,7 +189,7 @@ function describeSecureFrames(state: any): string | undefined {
     if (typeof state !== "object") return String(state);
     const version = num(first(state.protocolVersion, state.version, state.daveProtocolVersion));
     const label = first(state.state, state.status);
-    if (version != null) return version > 0 ? `DAVE v${version}${label ? ` (${label})` : ""}` : "Off";
+    if (version != null) return version > 0 ? `DAVE v${version}${label ? ` (${label})` : ""}` : "已关闭";
     return typeof label === "string" ? label : undefined;
 }
 
@@ -231,7 +231,7 @@ export function getSnapshot(includeUsers = true): VoiceSnapshot {
         guildName: guild?.name,
         hostname,
         region: regionFromHostname(hostname),
-        rtcRegion: channel ? channel.rtcRegion ?? "Automatic" : undefined,
+        rtcRegion: channel ? channel.rtcRegion ?? "自动" : undefined,
         averagePing: num(call(rtc, "getAveragePing")),
         lastPing: num(call(rtc, "getLastPing")),
         pings,

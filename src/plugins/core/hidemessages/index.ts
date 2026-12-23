@@ -34,8 +34,8 @@ export default definePlugin({
             const channelId = message.channel_id;
             if (!message.id || !channelId) return null;
             return store.isHidden(message.id)
-                ? { key: "distra-show-message", label: "Show Message", icon: "EyeIcon", onPress: () => showMessage(message.id, channelId) }
-                : { key: "distra-hide-message", label: "Hide Message", icon: "EyeSlashIcon", onPress: () => hideMessage(message.id, channelId) };
+                ? { key: "distra-show-message", label: "显示消息", icon: "EyeIcon", onPress: () => showMessage(message.id, channelId) }
+                : { key: "distra-hide-message", label: "隐藏消息", icon: "EyeSlashIcon", onPress: () => hideMessage(message.id, channelId) };
         });
         redrawMessageList(store.hiddenMessages());
     },

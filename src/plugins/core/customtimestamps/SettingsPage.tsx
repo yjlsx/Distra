@@ -11,10 +11,10 @@ import { CALENDAR_KEYS, FORMAT_KEYS, type FormatKey, FORMATS, formatOf, settings
 const Icon = ({ name }: { name: string }) => <TableRow.Icon source={findAssetId(name)} />;
 
 const SAMPLES: Array<{ label: string; key: FormatKey }> = [
-    { label: "Today", key: "sameDay" },
-    { label: "Yesterday", key: "lastDay" },
-    { label: "Last week", key: "lastWeek" },
-    { label: "A month ago", key: "sameElse" },
+    { label: "今天", key: "sameDay" },
+    { label: "昨天", key: "lastDay" },
+    { label: "上周", key: "lastWeek" },
+    { label: "一个月前", key: "sameElse" },
 ];
 
 /** Re-renders every second, so previews with seconds or [relative] stay current. */
@@ -42,7 +42,7 @@ function FormatEditor({ id, sampleDate }: { id: FormatKey; sampleDate: Date }) {
     const preview = CALENDAR_KEYS.includes(id) ? format(sampleDate, value) : formatAs(sampleDate, id);
     const custom = settings.formats[id] != null;
 
-    const choosePreset = () => Alert.alert(info.name, "Pick a format", [
+    const choosePreset = () => Alert.alert(info.name, "选择格式", [
         ...info.presets.map(preset => ({
             text: `${format(sampleDate, preset)}   (${preset})`,
             onPress: () => {
@@ -50,7 +50,7 @@ function FormatEditor({ id, sampleDate }: { id: FormatKey; sampleDate: Date }) {
                 setRevision(n => n + 1);
             },
         })),
-        { text: "Cancel", style: "cancel" as const },
+        { text: "取消", style: "cancel" as const },
     ]);
 
     return (
@@ -67,10 +67,10 @@ function FormatEditor({ id, sampleDate }: { id: FormatKey; sampleDate: Date }) {
                     isClearable
                 />
             </Stack>
-            <TableRow label="Presets" icon={<Icon name="ListBulletsIcon" />} arrow onPress={choosePreset} />
+            <TableRow label="预设" icon={<Icon name="ListBulletsIcon" />} arrow onPress={choosePreset} />
             {custom ? (
                 <TableRow
-                    label="Reset to default"
+                    label="恢复默认"
                     subLabel={info.default}
                     icon={<Icon name="RetryIcon" />}
                     onPress={() => {
@@ -97,7 +97,7 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }} keyboardShouldPersistTaps="handled">
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Preview">
+                <TableRowGroup title="预览">
                     {SAMPLES.map(sample => (
                         <TableRow
                             key={sample.key}
@@ -111,14 +111,14 @@ export default function SettingsPage() {
                 {(["header", "tooltip", "accessibility"] as FormatKey[]).map(key => <FormatEditor key={key} id={key} sampleDate={new Date()} />)}
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Calendar formats: what [calendar] turns into, depending on how old the message is.
+                    日历格式会根据消息发送时间决定 [calendar] 的显示内容。
                 </Text>
                 {CALENDAR_KEYS.map(key => <FormatEditor key={key} id={key} sampleDate={dates[key]} />)}
 
-                <TableRowGroup title="Messages">
+                <TableRowGroup title="消息">
                     <TableSwitchRow
-                        label="<t:…> timestamps"
-                        subLabel="Use the full date format when tapping timestamps people put in messages"
+                        label="<t:…> 时间戳"
+                        subLabel="轻点消息中的时间戳时使用完整日期格式"
                         icon={<Icon name="ClockIcon" />}
                         value={settings.markdownTimestamps}
                         onValueChange={(value: boolean) => void (settings.markdownTimestamps = value)}
@@ -126,10 +126,7 @@ export default function SettingsPage() {
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Formats use moment.js tokens: HH:mm:ss (24-hour), h:mm A (12-hour), LT / LTS (your language's time),
-                    L / LL / LLL / LLLL (dates), ddd / dddd (weekday), DD.MM.YYYY. Text in [brackets] is shown as is.
-                    [calendar] gives Today / Yesterday / ... using the formats above, [relative] gives "4 hours ago".
-                    Messages already on screen update when the chat redraws them (reopen the chat).
+                    格式遵循 moment.js 规则。HH:mm:ss 为 24 小时制，h:mm A 为 12 小时制，LT / LTS 为本地时间，L / LL / LLL / LLLL 为日期，ddd / dddd 为星期。也可使用 DD.MM.YYYY。[方括号] 内的文字原样显示。[calendar] 根据上方格式显示今天、昨天等日期，[relative] 显示“4 小时前”等相对时间。重新打开聊天即可刷新屏幕上的消息。
                 </Text>
             </Stack>
         </ScrollView>

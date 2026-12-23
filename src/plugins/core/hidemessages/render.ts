@@ -32,7 +32,7 @@ function mutedColor(theme?: string) {
 function placeholder(message: any, theme?: string) {
     return [{
         type: "link",
-        content: [{ type: "text", content: "Hidden message · tap to show" }],
+        content: [{ type: "text", content: "消息已隐藏 · 轻点显示" }],
         target: { action: SHOW_ACTION, messageId: message.id, messageChannelId: message.channel_id, linkColor: mutedColor(theme), medium: false },
     }];
 }
@@ -43,7 +43,7 @@ export function patchRows(patcher: Patcher) {
         // Replies to a hidden message don't quote it either.
         const quoted = row.message.referencedMessage?.message;
         if (quoted?.id && isHidden(quoted.id)) {
-            row.message.referencedMessage = { ...row.message.referencedMessage, message: { ...quoted, content: [{ type: "text", content: "Hidden message" }] } };
+            row.message.referencedMessage = { ...row.message.referencedMessage, message: { ...quoted, content: [{ type: "text", content: "已隐藏的消息" }] } };
             for (const field of LIST_FIELDS) if (Array.isArray(quoted[field])) row.message.referencedMessage.message[field] = [];
         }
         if (!isHidden(data.message?.id)) return;

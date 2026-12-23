@@ -219,7 +219,7 @@ function transform(props: any): any {
             if (theirSection === DISCORD_CHANNELS) {
                 return (
                     <SectionHeader
-                        label="Direct Messages"
+                        label="私信"
                         collapsed={dmCollapsed}
                         collapsible={settings.canCollapseDmSection}
                         onPress={() => setDmSectionCollapsed(!settings.dmSectionCollapsed)}
@@ -289,7 +289,7 @@ function patchLongPressMenu() {
             groups.unshift(
                 <ActionSheetRow.Group key="distra-pin-dms">
                     <ActionSheetRow
-                        label={current ? `Pinned in ${current.name}` : "Pin DM"}
+                        label={current ? `已置顶到${current.name}` : "置顶私信"}
                         icon={<ActionSheetRow.Icon source={findAssetId("PinIcon")} />}
                         onPress={() => {
                             findByProps("openLazy", "hideActionSheet")?.hideActionSheet?.();

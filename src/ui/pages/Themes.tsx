@@ -18,6 +18,7 @@ import {
 import { errorToString, isHttpUrl } from "@/lib/utils";
 import { clipboard, NavigationNative } from "@/metro/common";
 import { confirm, prompt } from "@/ui/alerts";
+import { themeText } from "@/ui/i18n/zh-Hans";
 import { Stack, TableRow, TableRowGroup, TableRowTrailingText, TableSwitchRow, Text } from "@/ui/components";
 import { openPage } from "@/ui/settings";
 import { showToast } from "@/ui/toasts";
@@ -102,8 +103,13 @@ async function installClipboard() {
     }
 }
 
-function themeActions(theme: InstalledTheme) {
+function displayInfo(theme: InstalledTheme) {
     const info = themeInfo(theme);
+    return info && { ...info, ...themeText[theme.id] };
+}
+
+function themeActions(theme: InstalledTheme) {
+    const info = displayInfo(theme);
     Alert.alert(info?.name ?? theme.id, [describe(info), info?.description].filter(Boolean).join("\n\n"), [
         ...(theme.url ? [{ text: "复制链接", onPress: () => { clipboard.setString(theme.url!); showToast("已复制"); } }] : []),
         { text: "复制主题文件", onPress: () => { clipboard.setString(JSON.stringify(theme.manifest, null, 2)); showToast("已复制"); } },
@@ -135,7 +141,7 @@ export default function Themes() {
                         onPress={() => run(() => selectTheme(null))}
                     />
                     {installed.map(theme => {
-                        const info = themeInfo(theme);
+                        const info = displayInfo(theme);
                         const selected = themeState.selected === theme.id;
                         return (
                             <TableRow

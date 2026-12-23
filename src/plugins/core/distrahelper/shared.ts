@@ -21,12 +21,12 @@ export const parseMarker = (content: string | undefined) => {
 
 /** Desktop settings sections; iOS shows the closest page, or says it doesn't have one. */
 export const SECTIONS = {
-    distra: { label: "Distra settings", page: () => import("@/ui/pages/General") },
-    plugins: { label: "Plugins", page: () => import("@/ui/pages/PluginLibrary") },
-    themes: { label: "Themes", page: () => import("@/ui/pages/Themes") },
-    updater: { label: "Updater", page: null },
-    cloud: { label: "Cloud", page: null },
-    backup: { label: "Backup & Restore", page: null },
+    distra: { label: "Distra 设置", page: () => import("@/ui/pages/General") },
+    plugins: { label: "插件", page: () => import("@/ui/pages/PluginLibrary") },
+    themes: { label: "主题", page: () => import("@/ui/pages/Themes") },
+    updater: { label: "更新", page: null },
+    cloud: { label: "云端", page: null },
+    backup: { label: "备份与恢复", page: null },
 } as const;
 
 export type SectionId = keyof typeof SECTIONS;
@@ -55,14 +55,14 @@ export const suggestions = (name: string) => {
     return allRecords().map(record => record.manifest.name).filter(n => normalize(n).includes(wanted)).slice(0, 5);
 };
 
-export const pluginState = (record: PluginRecord) => (getRecord(record.id)?.enabled ? (isRunning(record.id) ? "Enabled" : "Enabled, not running") : "Disabled");
+export const pluginState = (record: PluginRecord) => (getRecord(record.id)?.enabled ? (isRunning(record.id) ? "已启用" : "已启用，未运行") : "已停用");
 
 export function buildDate() {
     const date = new Date(DISTRA_BUILT_AT);
-    return Number.isNaN(date.getTime()) ? "an unknown date" : date.toLocaleDateString(undefined, { dateStyle: "medium" });
+    return Number.isNaN(date.getTime()) ? "未知日期" : date.toLocaleDateString(undefined, { dateStyle: "medium" });
 }
 
-export const versionLine = () => `Distra ${DISTRA_VERSION} (${DISTRA_COMMIT.slice(0, 7)}), built ${buildDate()}; tweak ${loader.version}`;
+export const versionLine = () => `Distra ${DISTRA_VERSION}（${DISTRA_COMMIT.slice(0, 7)}），构建于 ${buildDate()}，加载器 ${loader.version}`;
 
 /** A desktop-compatible helper message: an optional note, the body, then the marker. */
 export const withNote = (note: string | undefined, body: string) => (note?.trim() ? `${note.trim()}\n${body}` : body);

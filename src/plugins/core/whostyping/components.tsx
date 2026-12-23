@@ -64,7 +64,7 @@ const wantsAvatars = () => settings.indicatorMode !== "dots";
 
 function summary(userIds: string[], guildId?: string | null) {
     const names = userIds.slice(0, 3).map(id => displayName(id, guildId));
-    return `${names.join(", ")}${userIds.length > 3 ? ` and ${userIds.length - 3} more` : ""} typing`;
+    return `${names.join("、")}${userIds.length > 3 ? `和其他 ${userIds.length - 3} 人` : ""}正在输入`;
 }
 
 /** The indicator on a server channel's row: avatars and a pill of animated dots. */
@@ -101,7 +101,7 @@ export function DmTypingPreview({ channelId, muted, original }: { channelId: str
             {wantsDots() ? <Dots /> : null}
             {wantsAvatars() && typers.length > 1 ? <Avatars userIds={typers} /> : null}
             <Text variant="text-sm/medium" color="text-muted" {...{ lineClamp: 1 }} style={{ flexShrink: 1 }}>
-                {text ?? `${typers.map(id => displayName(id)).join(", ")} typing...`}
+                {text ?? `${typers.map(id => displayName(id)).join("、")}正在输入……`}
             </Text>
         </View>
     );

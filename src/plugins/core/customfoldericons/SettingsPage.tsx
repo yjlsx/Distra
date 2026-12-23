@@ -32,45 +32,44 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Folders">
+                <TableRowGroup title="文件夹">
                     {list.length ? list.map(folder => {
                         const icon = getIcon(folder.id);
                         return (
                             <TableRow
                                 key={folder.id}
-                                label={folder.name || "Unnamed folder"}
-                                subLabel={`${folder.guildIds.length} server${folder.guildIds.length === 1 ? "" : "s"}${icon ? " · custom icon" : ""}`}
+                                label={folder.name || "未命名文件夹"}
+                                subLabel={`${folder.guildIds.length} 个服务器${icon ? " · 自定义图标" : ""}`}
                                 icon={icon ? <CustomIcon icon={icon} color={folder.color} size={PREVIEW} /> : <DefaultFolder color={folder.color} />}
                                 arrow
                                 onPress={() => openEditor(folder.id)}
                             />
                         );
-                    }) : <TableRow label="No server folders" subLabel="Drag a server onto another in the server list to make one" icon={<Icon name="FolderIcon" />} />}
+                    }) : <TableRow label="暂无服务器文件夹" subLabel="在服务器列表中将一个服务器拖到另一个上方即可创建" icon={<Icon name="FolderIcon" />} />}
                 </TableRowGroup>
 
-                <TableRowGroup title="Appearance">
+                <TableRowGroup title="外观">
                     <TableSwitchRow
-                        label="Solid background"
-                        subLabel="Show the folder's colour behind the image at full strength"
+                        label="纯色背景"
+                        subLabel="在图片后方以完全不透明的方式显示文件夹颜色"
                         icon={<Icon name="PaintPaletteIcon" />}
                         value={settings.solidBackground}
                         onValueChange={(value: boolean) => setSolidBackground(value)}
                     />
                     <TableRow
-                        label="Reset all icons"
-                        subLabel={custom ? `${custom} folder${custom === 1 ? "" : "s"} with a custom icon` : "No custom icons"}
+                        label="重置所有图标"
+                        subLabel={custom ? `${custom} 个文件夹使用了自定义图标` : "暂无自定义图标"}
                         icon={<Icon name="TrashIcon" />}
                         disabled={!custom}
-                        onPress={() => Alert.alert("Reset all icons?", "Every folder goes back to showing its servers.", [
-                            { text: "Cancel", style: "cancel" },
-                            { text: "Reset", style: "destructive", onPress: resetAll },
+                        onPress={() => Alert.alert("重置所有图标？", "所有文件夹都将恢复显示其中的服务器。", [
+                            { text: "取消", style: "cancel" },
+                            { text: "重置", style: "destructive", onPress: resetAll },
                         ])}
                     />
                 </TableRowGroup>
 
                 <Text variant="text-sm/medium" color="text-muted">
-                    Hold a folder in the server list and choose Change Icon, or pick a folder above. Closed folders show
-                    the image instead of their servers.
+                    长按服务器列表中的文件夹，选择“更改图标”，或在上方选择文件夹。收起文件夹时将显示所选图片。
                 </Text>
             </Stack>
         </ScrollView>

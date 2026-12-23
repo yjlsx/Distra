@@ -75,7 +75,7 @@ async function freshUrl(url: string): Promise<string> {
         const safe = UrlUtils()?.toURLSafe?.(url);
         if (safe && utils?.isRefreshableAttachmentUrl?.(safe)) return String(await utils.maybeRefreshAttachmentUrl(url) ?? url);
     } catch (e) {
-        logger.warn("Couldn't refresh an attachment link", e);
+        logger.warn("无法刷新附件链接", e);
     }
     return url;
 }
@@ -102,7 +102,7 @@ async function save(attachment: Attachment) {
     }
     const manager = MediaManager();
     const types = MediaTypes();
-    if (!manager || !types) throw new Error("Discord's media saver wasn't found");
+    if (!manager || !types) throw new Error("未找到 Discord 的媒体保存功能");
     const type = attachment.kind === "video" ? types.VIDEO : attachment.kind === "gif" ? types.GIF : types.IMAGE;
     await manager.downloadMediaAssetWithContentType(url, type, attachment.contentType);
 }
@@ -114,30 +114,30 @@ let running = false;
 export async function downloadAll(message: any) {
     const attachments = attachmentsOf(message);
     if (!attachments.length) return;
-    if (running) return toast("Already downloading attachments", "DownloadIcon");
+    if (running) return toast("正在下载附件，请稍候", "DownloadIcon");
     running = true;
     let photos = 0;
     let files = 0;
     const failed: string[] = [];
     try {
         for (const [index, attachment] of attachments.entries()) {
-            toast(attachments.length > 1 ? `Downloading ${index + 1} of ${attachments.length}…` : "Downloading…", "DownloadIcon");
+            toast(attachments.length > 1 ? `正在下载第 ${index + 1} 个，共 ${attachments.length} 个……` : "正在下载……", "DownloadIcon");
             try {
                 await save(attachment);
                 if (attachment.kind === "file") files++;
                 else photos++;
             } catch (e) {
-                logger.error(`Couldn't save ${attachment.filename}`, e);
+                logger.error(`无法保存 ${attachment.filename}`, e);
                 failed.push(attachment.filename);
             }
         }
     } finally {
         running = false;
     }
-    const saved = [photos && `${photos} to Photos`, files && `${files} to Files (Distra > Downloads)`].filter(Boolean).join(", ");
-    if (!failed.length) toast(`Saved ${saved}`, "CheckmarkLargeIcon");
-    else if (saved) toast(`Saved ${saved}; ${failed.length} failed`, "WarningIcon");
-    else toast(failed.length > 1 ? `Couldn't save the ${failed.length} attachments` : "Couldn't save the attachment", "CircleXIcon");
+    const saved = [photos && `${photos} 个到“照片”`, files && `${files} 个到“文件”（Distra > Downloads）`].filter(Boolean).join(", ");
+    if (!failed.length) toast(`已保存 ${saved}`, "CheckmarkLargeIcon");
+    else if (saved) toast(`已保存 ${saved}，${failed.length} 个失败`, "WarningIcon");
+    else toast(failed.length > 1 ? `无法保存这 ${failed.length} 个附件` : "无法保存附件", "CircleXIcon");
 }
 
 let removeRows: (() => void) | undefined;
@@ -157,7 +157,7 @@ export default definePlugin({
             if (!count) return null;
             return {
                 key: "distra-download-attachments",
-                label: `Download all attachments (${count})`,
+                label: `下载全部附件（${count}）`,
                 icon: "DownloadIcon",
                 onPress: () => void downloadAll(message),
             };

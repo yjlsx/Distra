@@ -8,7 +8,7 @@ export default function SettingsPage() {
     return (
         <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <TableRowGroup title="Ranks">
+                <TableRowGroup title="好友等级">
                     {ranks.map(rank => (
                         <TableRow
                             key={rank.id}
@@ -20,8 +20,7 @@ export default function SettingsPage() {
                     ))}
                 </TableRowGroup>
                 <Text variant="text-sm/medium" color="text-muted">
-                    A friend's profile shows the rank you've reached together next to their badges. Tap it to see how
-                    long you've been friends.
+                    好友个人资料的徽章旁会显示你们的好友等级，轻点即可查看成为好友的时长。
                 </Text>
             </Stack>
         </ScrollView>
