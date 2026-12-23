@@ -73,6 +73,19 @@ test("explicit current names win over carried-over old ones", () => {
     assert.equal(parseTheme(theme, ctx()).semantic.BACKGROUND_BASE_LOWER, "#222222ff");
 });
 
+test("does not treat placeholder white slots as a light theme", () => {
+    const darkOnly = {
+        name: "Dark only",
+        theme_color_map: {
+            BACKGROUND_PRIMARY: ["#282828", "#FFFFFF"],
+            BACKGROUND_SECONDARY: ["#3c3836", "#FFFFFF"],
+            BACKGROUND_TERTIARY: ["#504945", "#FFFFFF"],
+        },
+    };
+    assert.equal(describeTheme(darkOnly).modes, "dark");
+    assert.equal(parseTheme(darkOnly, ctx("light")).reference, "dark");
+});
+
 test("picks the dark, light, amoled or darker variant", () => {
     const theme = { spec: 2, name: "T", semanticColors: { TEXT_DEFAULT: ["#000001", "#000002", "#000003"], BACKGROUND_PRIMARY: ["#000000", "#ffffff"] } };
     assert.equal(parseTheme(theme, ctx("dark")).semantic.TEXT_DEFAULT, "#000001ff");

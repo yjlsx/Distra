@@ -133,11 +133,19 @@ function hasLightVariant(map: Record<string, unknown>) {
         return (0.2126 * ((n >> 16) & 0xff) + 0.7152 * ((n >> 8) & 0xff) + 0.0722 * (n & 0xff)) / 255;
     };
     const backgrounds = Object.entries(map)
-        .filter(([key, values]) => /BACKGROUND|^BG_/.test(key) && Array.isArray(values) && values[1])
-        .map(([, values]) => brightness(normalizeColor((values as unknown[])[1])))
-        .filter((value): value is number => value != null);
+        .filter(([key, values]) => /BACKGROUND|^BG_/.test(key) && Array.isArray(values) && values[0] && values[1])
+        .map(([, values]) => ({
+            dark: brightness(normalizeColor((values as unknown[])[0])),
+            light: brightness(normalizeColor((values as unknown[])[1])),
+        }))
+        .filter((value): value is { dark: number; light: number } => value.dark != null && value.light != null);
     if (!backgrounds.length) return false;
-    return backgrounds.reduce((sum, value) => sum + value, 0) / backgrounds.length > 0.5;
+
+    // Many Enmity themes use a white placeholder in every light slot.
+    // Treat those slots as missing so a dark theme cannot become white after relaunch.
+    if (backgrounds.length >= 3 && backgrounds.every(({ light }) => light > 0.98)) return false;
+    const averageLight = backgrounds.reduce((sum, value) => sum + value.light, 0) / backgrounds.length;
+    return averageLight > 0.5;
 }
 
 /** Index into a spec 2 / Enmity colour array for `base`: [dark, light, amoled, darker]. */
