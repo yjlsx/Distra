@@ -2,7 +2,6 @@
 // Documents/Distra/themes.json. The selected theme is applied during startup, before Discord's
 // first render, so there's no flash of the default colours.
 
-import { isSafeMode } from "@/core/loader";
 import { createFileStorage } from "@/core/storage";
 import { logger } from "@/lib/logger";
 import { findByProps } from "@/metro";
@@ -78,7 +77,7 @@ export async function initThemes() {
     themeState = await createFileStorage<ThemeState>("themes.json", defaults);
     setBackgroundHidden(themeState.hideBackground);
     refreshLibraryThemes();
-    if (isSafeMode()) return;
+    // Safe mode skips plugins and icon packs, but still restores the user's selected appearance.
     onDiscordThemeChange(theme => {
         themeState.discordTheme = theme;
         if (themeState.selected && themeState.base === "auto") apply();

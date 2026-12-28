@@ -379,6 +379,35 @@ function defineDiscordModules(global, events) {
         r(20).fileFinishedImporting("design/native.tsx");
     });
 
+    // Theme modules used to verify persisted theme restoration across launches.
+    const baseSemantic = { raw: "BACKGROUND_PRIMARY" };
+    const baseText = { raw: "TEXT_DEFAULT" };
+    d(26, (g, r, _i, _a, module) => {
+        const SemanticColor = {
+            BACKGROUND_BASE_LOWER: { dark: baseSemantic, darker: baseSemantic, midnight: baseSemantic, light: baseSemantic },
+            TEXT_DEFAULT: { dark: baseText, darker: baseText, midnight: baseText, light: baseText },
+        };
+        const RawColor = { BACKGROUND_PRIMARY: "#202020", TEXT_DEFAULT: "#eeeeee" };
+        module.exports = {
+            SemanticColor,
+            RawColor,
+            Theme: {},
+            ThemeTypes: { DARK: "dark", DUSK: "darker", ONYX: "midnight", LIGHT: "light" },
+            default: { meta: { resolveSemanticColor: () => "#202020" } },
+        };
+    });
+    d(27, (g, r, _i, _a, module) => {
+        let theme = "darker";
+        const listeners = new Set();
+        module.exports = {
+            getName: () => "ThemeStore",
+            get theme() { return theme; },
+            set theme(value) { theme = value; },
+            addChangeListener: listener => listeners.add(listener),
+            emitChange: () => listeners.forEach(listener => listener()),
+        };
+    });
+
     // The DCDChat native component; chat rows go through Commands.updateRows(view, rowsJson, ...).
     d(23, (g, r, _i, _a, module) => {
         const Commands = {
@@ -396,7 +425,7 @@ function defineDiscordModules(global, events) {
     // Entry module: imports the app and registers it with AppRegistry.
     d(0, (g, r) => {
         r(13);
-        for (const id of [14, 15, 16, 17, 18, 19, 20]) r(id);
+        for (const id of [14, 15, 16, 17, 18, 19, 20, 26, 27]) r(id);
         r(2);
         r(3);
         events.push(["entry-ran"]);

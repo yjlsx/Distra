@@ -185,6 +185,37 @@ test("starts enabled plugins on launch, but not in safe mode", async () => {
     assert.equal(safe.context.distra.plugins.plugins[id].enabled, true, "but stay enabled");
 });
 
+test("restores a saved theme in safe mode while keeping plugins disabled", async () => {
+    const id = "local:test-dark";
+    const manifest = {
+        spec: 2,
+        name: "Test Dark",
+        semanticColors: {
+            BACKGROUND_PRIMARY: ["#171717", "#FFFFFF"],
+            TEXT_DEFAULT: ["#eeeeee", "#111111"],
+        },
+    };
+    const safe = boot({
+        native: createNative({ files: {
+            "themes.json": JSON.stringify({
+                installed: { [id]: { id, source: "local", manifest, installedAt: 1 } },
+                selected: id,
+                base: "auto",
+                hideBackground: false,
+            }),
+        } }),
+        loader: { safeMode: { enabled: true, reason: "crash-loop", failedBoots: 3 } },
+    });
+    await until(() => ready(safe));
+
+    const tokens = safe.context.__r(26);
+    await until(() => Object.values(tokens.Theme).some(value => typeof value === "string" && value.startsWith("distra-theme-")));
+    assert.equal(safe.context.distra.themes.getSelectedTheme().id, id);
+    assert.match(safe.context.__r(27).theme, /^distra-theme-/);
+    assert.ok(safe.native.calls.includes("theme.setNative"), "native colours are refreshed during safe-mode recovery");
+    assert.equal(safe.context.persistedLoaded, undefined, "safe mode still does not start plugins");
+});
+
 test("Discord still starts when Distra's init throws", async () => {
     // A malformed loader payload makes init() throw on its first line.
     const ctx = boot({ loader: { discord: null } });

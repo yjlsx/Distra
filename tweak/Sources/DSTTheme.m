@@ -95,7 +95,6 @@ static void DSTThemeApplyTable(NSDictionary *table) {
 }
 
 void DSTThemeLoadSaved(void) {
-    if (DSTBootGuard.shared.mode != DSTBootModeNormal) return;
     NSDictionary *saved = DSTReadJSONObject(DSTThemeNativeURL());
     NSDictionary *colors = saved[@"colors"];
     if (![colors isKindOfClass:NSDictionary.class] || !colors.count) return;
